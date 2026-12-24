@@ -358,7 +358,7 @@
               <nb-icon icon="edit-2-outline"></nb-icon>
             </a>
           </div>
-          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'flash-outline', cls: 'm-amber', label: ('PERFORMANCE.ASIC_VOLTAGE_MEASURED' | translate), value: (info.power.coreVoltageActual | number:'1.2-2'), unit: 'V', raw: info.power.coreVoltageActual, min: 0.8, max: asicCoreVoltageMax(info), dfmt: '1.2-2' }"></ng-container>
+          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'flash-outline', cls: 'm-amber', label: ('PERFORMANCE.ASIC_VOLTAGE_MEASURED' | translate), value: (info.power.coreVoltageActual | number:(isModern ? '1.3-3' : '1.2-2')), unit: 'V', raw: info.power.coreVoltageActual, min: 0.8, max: asicCoreVoltageMax(info), dfmt: '1.2-2' }"></ng-container>
           <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'activity-outline', cls: 'm-cyan', label: ('PERFORMANCE.ASIC_FREQUENCY' | translate), value: (info.performance.frequency | number:'1.0-0'), unit: 'MHz', raw: info.performance.frequency, min: 0, max: asicFreqMax(info), dfmt: '1.0-0' }"></ng-container>
         </div>
 
