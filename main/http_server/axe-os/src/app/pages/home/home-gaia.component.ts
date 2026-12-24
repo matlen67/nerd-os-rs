@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { IDashboardV2 } from '../../models/IDashboardV2';
 import { ISystemV2 } from '../../models/ISystemV2';
 import { SystemService } from '../../services/system.service';
 import { HOME_CFG } from './home.cfg';
 import { HomeComponent } from './home.component';
 import { toPct } from './tiles/utils';
+import { analyzeAsics, AsicAnalysis, AsicAnalysisRow } from './tiles/asic-analysis';
 
 /**
  * Dashboard for the "Gaia" theme (NerdAxeGaia).
@@ -47,6 +49,15 @@ export class HomeGaiaComponent extends HomeComponent {
 
   // Wi-Fi details, device model and firmware version for the uptime card and footer
   public sysInfo$: Observable<ISystemV2> = this.sysService.getSystemV2();
+
+  // Reuse the already-polled dashboard object; no new API request.
+  public getAsicAnalysis(info: IDashboardV2): AsicAnalysis {
+    return analyzeAsics(info.performance, info.power.watts);
+  }
+
+  public trackByAsic(_index: number, chip: AsicAnalysisRow): number {
+    return chip.index;
+  }
 
   /**
    * stroke-dasharray for a circular gauge ring (r=42 => circumference ~263.9).

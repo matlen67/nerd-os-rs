@@ -34,6 +34,13 @@
     "SECURITY": "Sicherheit"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "ASIC-Analyse",
+    "ASIC_TOTAL_ERROR_RATE": "Gesamtfehlerrate",
+    "ASIC_VALID_HASHRATE": "Gültige Hashrate",
+    "ASIC_INVALID_HASHRATE": "Fehlerhafte Hashrate",
+    "ASIC_ERROR_RATE": "Fehlerrate",
+    "ASIC_VALID_EFFICIENCY": "Effizienz (gültige Hashrate)",
+    "ASIC_NO_DATA": "Keine ASIC-Messdaten verfügbar.",
     "HASH_RATE": "Hash-Rate",
     "HASH_RATE_TOOLTIP": "Von den ASICs gemeldete Hash-Rate.",
     "HASH_RATE_CHART": "Nerd* Diagramme",

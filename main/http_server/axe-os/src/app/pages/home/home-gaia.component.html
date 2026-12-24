@@ -369,7 +369,58 @@
 
       </div>
 
-      <!-- Power Usage + Heat (new row under pools) -->
+      <!-- ASIC counter analysis (Gaia-Dark only) -->
+      <section *ngIf="isGaiaDark" class="nerd-panel nerd-asic-analysis" [attr.aria-label]="'HOME.ASIC_ANALYSIS' | translate">
+        <div class="nerd-panel__title">{{ 'HOME.ASIC_ANALYSIS' | translate }}</div>
+        <ng-container *ngIf="getAsicAnalysis(info) as analysis">
+          <ng-container *ngIf="analysis.chips.length; else noAsicData">
+            <div class="nerd-asic-analysis__summary">
+              <div class="nerd-asic-analysis__metric">
+                <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_TOTAL_ERROR_RATE' | translate }}</span>
+                <span class="nerd-asic-analysis__value" [class.nerd-asic-analysis__error]="analysis.totalErrorPct !== null && analysis.totalErrorPct > 0">
+                  {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-3') }}<small *ngIf="analysis.totalErrorPct !== null"> %</small>
+                </span>
+              </div>
+              <div class="nerd-asic-analysis__metric">
+                <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_VALID_HASHRATE' | translate }}</span>
+                <span class="nerd-asic-analysis__value nerd-asic-analysis__valid">
+                  {{ analysis.validTh === null ? '—' : (analysis.validTh | number:'1.2-3') }}<small *ngIf="analysis.validTh !== null"> TH/s</small>
+                </span>
+              </div>
+              <div class="nerd-asic-analysis__metric">
+                <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_VALID_EFFICIENCY' | translate }}</span>
+                <span class="nerd-asic-analysis__value nerd-asic-analysis__eff">
+                  {{ analysis.efficiency === null ? '—' : (analysis.efficiency | number:'1.2-2') }}<small *ngIf="analysis.efficiency !== null"> J/TH</small>
+                </span>
+              </div>
+            </div>
+
+            <div class="nerd-asic-analysis__table-wrap">
+              <table class="nerd-asic-analysis__table">
+                <thead>
+                  <tr>
+                    <th scope="col">ASIC</th>
+                    <th scope="col">{{ 'HOME.ASIC_VALID_HASHRATE' | translate }} <small>(GH/s)</small></th>
+                    <th scope="col">{{ 'HOME.ASIC_INVALID_HASHRATE' | translate }} <small>(GH/s)</small></th>
+                    <th scope="col">{{ 'HOME.ASIC_ERROR_RATE' | translate }} <small>(%)</small></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let chip of analysis.chips; trackBy: trackByAsic">
+                    <th scope="row">ASIC {{ chip.index }}</th>
+                    <td class="nerd-asic-analysis__valid">{{ chip.validGh === null ? '—' : (chip.validGh | number:'1.2-3') }}</td>
+                    <td [class.nerd-asic-analysis__error]="chip.invalidGh !== null && chip.invalidGh > 0">{{ chip.invalidGh === null ? '—' : (chip.invalidGh | number:'1.2-3') }}</td>
+                    <td [class.nerd-asic-analysis__error]="chip.errorPct !== null && chip.errorPct > 0">{{ chip.errorPct === null ? '—' : (chip.errorPct | number:'1.2-3') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-container>
+          <ng-template #noAsicData>
+            <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_NO_DATA' | translate }}</span>
+          </ng-template>
+        </ng-container>
+      </section>
 
 
       <!-- GAIA footer: version text + Nerd*OS logo bottom-right -->

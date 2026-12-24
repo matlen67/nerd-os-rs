@@ -74,3 +74,10 @@ to users yet):
 - the frequency ramp on a slave (its frequency comes from the master);
 - the slaves' shares on a Stratum V1 pool with a 2 or 3 byte extranonce2
   (#115, no duplicates).
+
+## Web interface
+
+- **Gaia-Dark ASIC analysis:** compare the ASIC rows and total error rate
+  with `/api/v2/dashboard` on a running NerdQAxe++ (and a single-ASIC
+  board). Verify that the valid-hashrate efficiency and empty readings
+  are displayed correctly, and that the other themes are unchanged.

@@ -759,3 +759,84 @@
   .metric-row.m-vr { --m: #59caa9; }
   .nerd-chart-range.is-active, .nerd-chart-axis__left { color: #2f81f7; }
 }
+
+/* ASIC-counter analysis, rendered only in Gaia-Dark. */
+.nerd-asic-analysis {
+  margin-top: 1rem;
+
+  &__summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  &__metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--border-basic-color-3, rgba(255, 255, 255, 0.07));
+    border-radius: 0.5rem;
+    min-width: 0;
+  }
+
+  &__label {
+    color: var(--text-hint-color);
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+
+  &__value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-basic-color);
+
+    small {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-hint-color);
+    }
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+
+    th, td {
+      padding: 0.55rem 0.6rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border-basic-color-3, rgba(255, 255, 255, 0.07));
+    }
+
+    th:first-child {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    thead th {
+      color: var(--text-hint-color);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    thead small {
+      white-space: nowrap;
+      font-size: inherit;
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: none;
+    }
+  }
+
+  &__valid { color: #55d0d8; }
+  &__eff { color: #59caa9; }
+  &__error { color: #ff818c; }
+}

@@ -34,6 +34,13 @@
     "SECURITY": "Sicurezza"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "Analisi ASIC",
+    "ASIC_TOTAL_ERROR_RATE": "Tasso di errore totale",
+    "ASIC_VALID_HASHRATE": "Hashrate valido",
+    "ASIC_INVALID_HASHRATE": "Hashrate non valido",
+    "ASIC_ERROR_RATE": "Tasso di errore",
+    "ASIC_VALID_EFFICIENCY": "Efficienza (hashrate valido)",
+    "ASIC_NO_DATA": "Nessun dato dei contatori ASIC disponibile.",
     "HASH_RATE": "Velocità di hash",
     "HASH_RATE_TOOLTIP": "Velocità di hash segnalata dagli ASIC.",
     "HASH_RATE_CHART": "Grafico Nerd*",
