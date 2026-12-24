@@ -276,3 +276,6 @@ $nb-themes: nb-register-theme((
   menu-item-icon-active-color: #2f81f7,
   sidebar-menu-item-highlight-color: #2f81f7,
 ), gaia-dark, gaia);
+
+// Modern uses the Gaia-Dark palette with its own dashboard presentation.
+$nb-themes: nb-register-theme((), modern, gaia-dark);

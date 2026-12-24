@@ -34,6 +34,13 @@
     "SECURITY": "Bezpieczeństwo"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "Analiza ASIC",
+    "ASIC_TOTAL_ERROR_RATE": "Łączny wskaźnik błędów",
+    "ASIC_VALID_HASHRATE": "Prawidłowy hashrate",
+    "ASIC_INVALID_HASHRATE": "Nieprawidłowy hashrate",
+    "ASIC_VALID": "Prawidłowy",
+    "ASIC_HARDWARE_ERRORS": "Błędy sprzętowe",
+    "ASIC_NO_DATA": "Brak danych pomiarowych ASIC.",
     "HASH_RATE": "Moc obliczeniowa",
     "HASH_RATE_TOOLTIP": "Moc obliczeniowa zgłaszana przez układy ASIC.",
     "HASH_RATE_CHART": "Wykres Nerd*",

@@ -267,9 +267,9 @@
       </ng-template>
 
       <!-- GAIA-ONLY bottom dashboard row (NEROQ+ style: pool · power · heat · perf · status) -->
-      <!-- One metric row, reused via context: icon + label/value + semicircular min/max gauge -->
+      <!-- Shared metric inputs; Modern renders a progress bar instead of a gauge. -->
       <ng-template #metricRow let-icon="icon" let-cls="cls" let-fan="fan" let-label="label" let-value="value" let-unit="unit" let-raw="raw" let-min="min" let-max="max" let-dfmt="dfmt" let-secondary="secondary" let-hint="hint">
-        <div class="metric-row" [ngClass]="cls">
+        <div *ngIf="!isModern; else modernMetric" class="metric-row" [ngClass]="cls">
           <span class="metric-row__icon">
             <svg *ngIf="fan; else iconEl" class="fan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618z"/>
@@ -290,6 +290,23 @@
             <span class="metric-gauge__minmax"><span>{{ min | number:dfmt }}</span><span>{{ max | number:dfmt }}</span></span>
           </span>
         </div>
+        <ng-template #modernMetric>
+          <div class="metric-row modern-metric" [ngClass]="cls">
+            <div class="modern-metric__top">
+              <span class="modern-metric__label">{{ label }}</span>
+              <span class="modern-metric__reading">
+                <span class="modern-metric__value">{{ value ?? '—' }}<span class="metric-row__unit">{{ unit }}</span></span>
+                <span *ngIf="secondary" class="metric-row__secondary" [attr.title]="hint || null">({{ secondary }})</span>
+              </span>
+            </div>
+            <div class="modern-metric__track" role="meter" [attr.aria-label]="label"
+                 aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="metricProgress(raw, min, max)"
+                 [attr.aria-valuetext]="(value ?? '—') + ' ' + unit"
+                 [attr.title]="(min | number:dfmt) + ' – ' + (max | number:dfmt) + ' ' + unit">
+              <span class="modern-metric__fill" [style.width.%]="metricProgress(raw, min, max) ?? 0"></span>
+            </div>
+          </div>
+        </ng-template>
       </ng-template>
 
       <div class="nerd-dash-grid">
@@ -321,14 +338,14 @@
         <!-- Heat -->
         <div class="nerd-panel">
           <div class="nerd-panel__title">Heat</div>
-          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'thermometer-outline', cls: (isGaiaDark && maxAsicTemp(info) < 65 ? 'm-asic' : 'm-red'), label: ('PERFORMANCE.ASIC_TEMP' | translate), value: (maxAsicTemp(info) | number:'1.1-1'), unit: '°C', raw: maxAsicTemp(info), min: 0, max: shutdownTempC(info), dfmt: '1.0-0' }"></ng-container>
-          <ng-container *ngIf="info.thermal.vrTemp > 0" [ngTemplateOutlet]="metricRow" [ngTemplateOutletContext]="{ icon: 'thermometer-outline', cls: (isGaiaDark ? 'm-vr' : 'm-cyan'), label: ('PERFORMANCE.VR_TEMP' | translate), value: (info.thermal.vrTemp | number:'1.1-1'), unit: '°C', raw: info.thermal.vrTemp, min: 0, max: vrShutdownTempC(info), dfmt: '1.0-0' }"></ng-container>
+          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'thermometer-outline', cls: (usesDarkGaiaColors && maxAsicTemp(info) < 65 ? 'm-asic' : 'm-red'), label: ('PERFORMANCE.ASIC_TEMP' | translate), value: (maxAsicTemp(info) | number:'1.1-1'), unit: '°C', raw: maxAsicTemp(info), min: 0, max: shutdownTempC(info), dfmt: '1.0-0' }"></ng-container>
+          <ng-container *ngIf="info.thermal.vrTemp > 0" [ngTemplateOutlet]="metricRow" [ngTemplateOutletContext]="{ icon: 'thermometer-outline', cls: (usesDarkGaiaColors ? 'm-vr' : 'm-cyan'), label: ('PERFORMANCE.VR_TEMP' | translate), value: (info.thermal.vrTemp | number:'1.1-1'), unit: '°C', raw: info.thermal.vrTemp, min: 0, max: vrShutdownTempC(info), dfmt: '1.0-0' }"></ng-container>
           <!-- ASIC fan, and the VR fan on boards with a second fan channel (both Gaia themes). -->
           <ng-container *ngIf="info.thermal.fans?.[0] as asicFan">
-            <ng-container *ngTemplateOutlet="metricRow; context: { fan: true, cls: (isGaiaDark ? 'm-asic' : 'm-amber'), label: ('HOME.FAN_ASICS_LABEL' | translate), value: (asicFan.speed | number:'1.0-0'), unit: '%', raw: asicFan.speed, min: 0, max: 100, dfmt: '1.0-0', secondary: (shouldShowFanRpm(asicFan.speed, asicFan.rpm) ? ((asicFan.rpm | number:'1.0-0') + ' RPM') : '— RPM'), hint: (shouldShowLowRpmHint(asicFan.speed, asicFan.rpm) ? ('HOME.FAN_LOW_RPM_HINT' | translate) : '') }"></ng-container>
+            <ng-container *ngTemplateOutlet="metricRow; context: { fan: true, cls: (usesDarkGaiaColors ? 'm-asic' : 'm-amber'), label: ('HOME.FAN_ASICS_LABEL' | translate), value: (asicFan.speed | number:'1.0-0'), unit: '%', raw: asicFan.speed, min: 0, max: 100, dfmt: '1.0-0', secondary: (shouldShowFanRpm(asicFan.speed, asicFan.rpm) ? ((asicFan.rpm | number:'1.0-0') + ' RPM') : '— RPM'), hint: (shouldShowLowRpmHint(asicFan.speed, asicFan.rpm) ? ('HOME.FAN_LOW_RPM_HINT' | translate) : '') }"></ng-container>
           </ng-container>
           <ng-container *ngIf="info.thermal.fans?.[1] as vrFan">
-            <ng-container *ngTemplateOutlet="metricRow; context: { fan: true, cls: (isGaiaDark ? 'm-vr' : 'm-cyan'), label: ('HOME.FAN_VR_LABEL' | translate), value: (vrFan.speed | number:'1.0-0'), unit: '%', raw: vrFan.speed, min: 0, max: 100, dfmt: '1.0-0', secondary: (shouldShowFanRpm(vrFan.speed, vrFan.rpm) ? ((vrFan.rpm | number:'1.0-0') + ' RPM') : '— RPM'), hint: (shouldShowLowRpmHint(vrFan.speed, vrFan.rpm) ? ('HOME.FAN_LOW_RPM_HINT' | translate) : '') }"></ng-container>
+            <ng-container *ngTemplateOutlet="metricRow; context: { fan: true, cls: (usesDarkGaiaColors ? 'm-vr' : 'm-cyan'), label: ('HOME.FAN_VR_LABEL' | translate), value: (vrFan.speed | number:'1.0-0'), unit: '%', raw: vrFan.speed, min: 0, max: 100, dfmt: '1.0-0', secondary: (shouldShowFanRpm(vrFan.speed, vrFan.rpm) ? ((vrFan.rpm | number:'1.0-0') + ' RPM') : '— RPM'), hint: (shouldShowLowRpmHint(vrFan.speed, vrFan.rpm) ? ('HOME.FAN_LOW_RPM_HINT' | translate) : '') }"></ng-container>
           </ng-container>
         </div>
 
@@ -345,8 +362,8 @@
           <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'activity-outline', cls: 'm-cyan', label: ('PERFORMANCE.ASIC_FREQUENCY' | translate), value: (info.performance.frequency | number:'1.0-0'), unit: 'MHz', raw: info.performance.frequency, min: 0, max: asicFreqMax(info), dfmt: '1.0-0' }"></ng-container>
         </div>
 
-        <!-- Uptime / Connection -->
-        <div class="nerd-panel nerd-panel--wide">
+        <!-- Uptime / Connection (Gaia and Gaia-Dark) -->
+        <div *ngIf="!isModern" class="nerd-panel nerd-panel--wide">
           <div class="nerd-panel__title">{{ 'SYSTEM.UPTIME' | translate }} / {{ 'POOL_INFO.HOST' | translate }}</div>
           <div class="nerd-uptime">
             <div class="nerd-uptime__item">
@@ -366,6 +383,9 @@
             </div>
           </div>
         </div>
+
+        <app-modern-asic-analysis *ngIf="isModern" class="nerd-panel modern-asic-panel"
+                                  [performance]="info.performance"></app-modern-asic-analysis>
 
       </div>
 

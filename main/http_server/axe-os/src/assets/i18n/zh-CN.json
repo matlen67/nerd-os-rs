@@ -34,6 +34,13 @@
     "SECURITY": "安全"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "ASIC 分析",
+    "ASIC_TOTAL_ERROR_RATE": "总错误率",
+    "ASIC_VALID_HASHRATE": "有效算力",
+    "ASIC_INVALID_HASHRATE": "无效算力",
+    "ASIC_VALID": "有效",
+    "ASIC_HARDWARE_ERRORS": "硬件错误",
+    "ASIC_NO_DATA": "暂无 ASIC 计数器数据。",
     "HASH_RATE": "算力",
     "HASH_RATE_TOOLTIP": "ASIC 上报的算力。",
     "HASH_RATE_CHART": "Nerd* 图表",

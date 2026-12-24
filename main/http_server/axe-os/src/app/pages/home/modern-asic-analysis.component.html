@@ -1,0 +1,36 @@
+<div class="modern-asic__header">
+  <span class="modern-asic__title">{{ 'HOME.ASIC_ANALYSIS' | translate }}</span>
+  <span class="modern-asic__total">
+    {{ 'HOME.ASIC_TOTAL_ERROR_RATE' | translate }}
+    <strong [class.modern-asic__warning]="analysis.totalErrorPct !== null && analysis.totalErrorPct >= errorHighlightPct"
+            [class.modern-asic__good]="analysis.totalErrorPct !== null && analysis.totalErrorPct < errorHighlightPct">
+      {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-2') + ' %' }}
+    </strong>
+  </span>
+</div>
+
+<ng-container *ngIf="analysis.chips.length; else noData">
+  <div class="modern-asic__rows">
+    <div *ngFor="let chip of analysis.chips; trackBy: trackByChip" class="modern-asic__row">
+      <span class="modern-asic__chip">ASIC {{ chip.index }}</span>
+      <div class="modern-asic__bar" role="img"
+           [attr.aria-label]="('HOME.ASIC_VALID_HASHRATE' | translate) + ': ' + (chip.validGh === null ? '—' : (chip.validGh | number:'1.1-2') + ' GH/s') + '; ' + ('HOME.ASIC_INVALID_HASHRATE' | translate) + ': ' + (chip.invalidGh === null ? '—' : (chip.invalidGh | number:'1.1-3') + ' GH/s')"
+           [attr.title]="('HOME.ASIC_VALID_HASHRATE' | translate) + ': ' + (chip.validGh === null ? '—' : (chip.validGh | number:'1.1-2') + ' GH/s') + '; ' + ('HOME.ASIC_INVALID_HASHRATE' | translate) + ': ' + (chip.invalidGh === null ? '—' : (chip.invalidGh | number:'1.1-3') + ' GH/s')">
+        <span class="modern-asic__valid" [style.width.%]="chip.validWidth"></span>
+        <span class="modern-asic__invalid" [style.width.%]="chip.invalidWidth"></span>
+      </div>
+      <span class="modern-asic__rate">{{ chip.validGh === null ? '—' : (chip.validGh | number:'1.1-1') }}<small *ngIf="chip.validGh !== null"> GH/s</small></span>
+      <span class="modern-asic__error" [class.modern-asic__warning]="chip.errorPct !== null && chip.errorPct >= errorHighlightPct"
+            [class.modern-asic__good]="chip.errorPct !== null && chip.errorPct < errorHighlightPct">
+        {{ chip.errorPct === null ? '—' : (chip.errorPct | number:'1.2-2') + ' %' }}
+      </span>
+    </div>
+  </div>
+  <div class="modern-asic__legend">
+    <span><i class="modern-asic__valid" aria-hidden="true"></i>{{ 'HOME.ASIC_VALID' | translate }}</span>
+    <span><i class="modern-asic__invalid" aria-hidden="true"></i>{{ 'HOME.ASIC_HARDWARE_ERRORS' | translate }}</span>
+  </div>
+</ng-container>
+<ng-template #noData>
+  <span class="modern-asic__no-data">{{ 'HOME.ASIC_NO_DATA' | translate }}</span>
+</ng-template>

@@ -10,6 +10,11 @@ export interface IDashboardV2System {
     vrOverheatTemp?: number;   // 0 = no VR shutdown on this board
 }
 
+export interface IDashboardV2Chip {
+    hashRate: number | null;      // valid GH/s
+    errorHashRate: number | null; // hardware-error GH/s
+}
+
 export interface IDashboardV2Performance {
     hashRateTimestamp: number;
     hashRate: number;
@@ -24,6 +29,7 @@ export interface IDashboardV2Performance {
     frequency: number;
     asicCount: number;
     smallCoreCount: number;
+    chips?: IDashboardV2Chip[];
 }
 
 export interface IDashboardV2Power {

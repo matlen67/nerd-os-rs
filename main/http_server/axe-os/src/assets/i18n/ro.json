@@ -34,6 +34,13 @@
     "SECURITY": "Securitate"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "Analiză ASIC",
+    "ASIC_TOTAL_ERROR_RATE": "Rată totală de erori",
+    "ASIC_VALID_HASHRATE": "Rată de hash validă",
+    "ASIC_INVALID_HASHRATE": "Rată de hash nevalidă",
+    "ASIC_VALID": "Validă",
+    "ASIC_HARDWARE_ERRORS": "Erori hardware",
+    "ASIC_NO_DATA": "Nu există date de la contoarele ASIC.",
     "HASH_RATE": "Rata de hash",
     "HASH_RATE_TOOLTIP": "Rata de hash raportată de ASIC-urile.",
     "HASH_RATE_CHART": "Grafic Nerd*",

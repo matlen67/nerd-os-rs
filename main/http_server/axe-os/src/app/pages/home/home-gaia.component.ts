@@ -6,9 +6,10 @@ import { SystemService } from '../../services/system.service';
 import { HOME_CFG } from './home.cfg';
 import { HomeComponent } from './home.component';
 import { toPct } from './tiles/utils';
+import { metricProgress } from './tiles/modern-metrics';
 
 /**
- * Dashboard for the "Gaia" theme (NerdAxeGaia).
+ * Dashboard layout shared by Gaia, Gaia-Dark and Modern.
  *
  * Inherits all data handling (polling, chart, history, lifecycle) from
  * HomeComponent and only brings its own template, styles and the helpers its
@@ -18,7 +19,7 @@ import { toPct } from './tiles/utils';
 @Component({
   selector: 'app-home-gaia',
   templateUrl: './home-gaia.component.html',
-  styleUrls: ['./home.component.scss', './home-gaia.component.scss'],
+  styleUrls: ['./home.component.scss', './home-gaia.component.scss', './home-modern.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeGaiaComponent extends HomeComponent {
@@ -27,20 +28,30 @@ export class HomeGaiaComponent extends HomeComponent {
     return this.currentThemeName === 'gaia-dark' || (!this.currentThemeName && document.body.classList.contains('nb-theme-gaia-dark'));
   }
 
+  public get isModern(): boolean {
+    return this.currentThemeName === 'modern' || (!this.currentThemeName && document.body.classList.contains('nb-theme-modern'));
+  }
+
+  public get usesDarkGaiaColors(): boolean {
+    return this.isGaiaDark || this.isModern;
+  }
+
+  public metricProgress = metricProgress;
+
   protected override get hashrateColor(): string {
-    return this.isGaiaDark ? '#2f81f7' : '#E8B23C';
+    return this.usesDarkGaiaColors ? '#2f81f7' : '#E8B23C';
   }
 
   protected override get asicChartColor(): string {
-    return this.isGaiaDark ? '#55d0d8' : HOME_CFG.colors.asicTemp;
+    return this.usesDarkGaiaColors ? '#55d0d8' : HOME_CFG.colors.asicTemp;
   }
 
   protected override get vregChartColor(): string {
-    return this.isGaiaDark ? '#59caa9' : HOME_CFG.colors.vregTemp;
+    return this.usesDarkGaiaColors ? '#59caa9' : HOME_CFG.colors.vregTemp;
   }
 
   protected override get fillTemperatureAreas(): boolean {
-    return !this.isGaiaDark;
+    return !this.usesDarkGaiaColors;
   }
 
   private readonly sysService = inject(SystemService);

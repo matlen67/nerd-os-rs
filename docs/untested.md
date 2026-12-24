@@ -74,3 +74,10 @@ to users yet):
 - the frequency ramp on a slave (its frequency comes from the master);
 - the slaves' shares on a Stratum V1 pool with a 2 or 3 byte extranonce2
   (#115, no duplicates).
+
+## Web interface
+
+- **Modern theme:** switch between Modern, Gaia and Gaia-Dark on a live miner;
+  verify the progress bars against the existing gauge ranges, ASIC analysis
+  against `/api/v2/dashboard`, and single- and dual-fan boards. Firmware and
+  the existing themes' original gauges and uptime panels are unchanged.

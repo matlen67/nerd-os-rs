@@ -6,8 +6,8 @@ type HomeShellMode = 'normal' | 'gaia';
 
 /**
  * Route target for /home: renders the dashboard that belongs to the active theme.
- * The "Gaia" theme gets its own dashboard (HomeGaiaComponent), every other theme
- * the default one (HomeComponent). Switching the theme swaps the component.
+ * Gaia, Gaia-Dark and Modern share the Gaia dashboard layout; other themes
+ * use the default dashboard. Switching layouts swaps the component.
  */
 @Component({
   selector: 'app-home-shell',
@@ -18,7 +18,7 @@ export class HomeShellComponent {
   readonly mode$ = this.themeService.onThemeChange().pipe(
     map((theme): string => theme?.name),
     startWith(this.themeService.currentTheme),
-    map((name): HomeShellMode => ((name === 'gaia' || name === 'gaia-dark') ? 'gaia' : 'normal')),
+    map((name): HomeShellMode => ((name === 'gaia' || name === 'gaia-dark' || name === 'modern') ? 'gaia' : 'normal')),
     distinctUntilChanged(),
   );
 

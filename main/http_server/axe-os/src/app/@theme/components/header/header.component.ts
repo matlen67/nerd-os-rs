@@ -31,6 +31,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     { value: 'dark',      name: 'Dark' },
     { value: 'gaia', name: 'Gaia' },
     { value: 'gaia-dark', name: 'Gaia-Dark' },
+    { value: 'modern', name: 'Modern' },
   ];
 
   currentTheme = 'cosmic';  // Default theme if none is found in localStorage
@@ -59,7 +60,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   );
 
   get isGaia(): boolean {
-    return this.currentTheme === 'gaia' || this.currentTheme === 'gaia-dark';
+    return this.currentTheme === 'gaia' || this.currentTheme === 'gaia-dark' || this.currentTheme === 'modern';
   }
 
   constructor(

@@ -34,6 +34,13 @@
     "SECURITY": "Sikkerhed"
   },
   "HOME": {
+    "ASIC_ANALYSIS": "ASIC-analyse",
+    "ASIC_TOTAL_ERROR_RATE": "Samlet fejlrate",
+    "ASIC_VALID_HASHRATE": "Gyldig hashrate",
+    "ASIC_INVALID_HASHRATE": "Ugyldig hashrate",
+    "ASIC_VALID": "Gyldig",
+    "ASIC_HARDWARE_ERRORS": "Hardwarefejl",
+    "ASIC_NO_DATA": "Ingen ASIC-måledata tilgængelige.",
     "HASH_RATE": "Hashrate",
     "HASH_RATE_TOOLTIP": "Hashrate rapporteret af ASIC'erne.",
     "HASH_RATE_CHART": "Nerd*-graf",
