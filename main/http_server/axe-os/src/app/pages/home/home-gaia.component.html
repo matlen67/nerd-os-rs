@@ -379,18 +379,6 @@
                     {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-3') }}<small *ngIf="analysis.totalErrorPct !== null"> %</small>
                   </span>
                 </div>
-                <div class="nerd-asic-analysis__metric">
-                  <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_VALID_HASHRATE' | translate }}</span>
-                  <span class="nerd-asic-analysis__value nerd-asic-analysis__valid">
-                    {{ analysis.validTh === null ? '—' : (analysis.validTh | number:'1.2-3') }}<small *ngIf="analysis.validTh !== null"> TH/s</small>
-                  </span>
-                </div>
-                <div class="nerd-asic-analysis__metric">
-                  <span class="nerd-asic-analysis__label">{{ 'HOME.ASIC_VALID_EFFICIENCY' | translate }}</span>
-                  <span class="nerd-asic-analysis__value nerd-asic-analysis__eff">
-                    {{ analysis.efficiency === null ? '—' : (analysis.efficiency | number:'1.2-2') }}<small *ngIf="analysis.efficiency !== null"> J/TH</small>
-                  </span>
-                </div>
               </div>
 
               <div class="nerd-asic-analysis__table-wrap">
