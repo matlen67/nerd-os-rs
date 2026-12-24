@@ -1,6 +1,6 @@
 :host {
-  --modern-asic-valid: #55d0d8;
-  --modern-asic-invalid: #ff818c;
+  --modern-asic-valid: #86ad92;
+  --modern-asic-invalid: #e78388;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -60,7 +60,7 @@
 .modern-asic__rate { text-align: right; white-space: nowrap; }
 .modern-asic__rate small { color: var(--text-hint-color); font-size: 0.65rem; }
 .modern-asic__error { text-align: right; font-weight: 700; white-space: nowrap; }
-.modern-asic__good { color: #59caa9; }
+.modern-asic__good { color: var(--modern-asic-valid); }
 .modern-asic__warning { color: var(--modern-asic-invalid); }
 
 .modern-asic__bar {

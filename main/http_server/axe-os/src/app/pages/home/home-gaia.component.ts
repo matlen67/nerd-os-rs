@@ -43,11 +43,13 @@ export class HomeGaiaComponent extends HomeComponent {
   }
 
   protected override get asicChartColor(): string {
-    return this.usesDarkGaiaColors ? '#55d0d8' : HOME_CFG.colors.asicTemp;
+    if (this.isModern) return '#92a9b6';
+    return this.isGaiaDark ? '#55d0d8' : HOME_CFG.colors.asicTemp;
   }
 
   protected override get vregChartColor(): string {
-    return this.usesDarkGaiaColors ? '#59caa9' : HOME_CFG.colors.vregTemp;
+    if (this.isModern) return '#bac3ca';
+    return this.isGaiaDark ? '#59caa9' : HOME_CFG.colors.vregTemp;
   }
 
   protected override get fillTemperatureAreas(): boolean {

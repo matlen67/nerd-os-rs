@@ -15,7 +15,13 @@
 
   .modern-metric.m-blue,
   .modern-metric.m-amber { --m: #ce8a60; }
-  .modern-metric.m-cyan { --m: #55d0d8; }
+  .modern-metric.m-asic,
+  .modern-metric.m-cyan { --m: #92a9b6; }
+  .modern-metric.m-vr { --m: #bac3ca; }
+
+  .nerd-stat--shares { --accent: #92a9b6; }
+  .nerd-stat--eff { --accent: #a9b9c1; }
+  .nerd-chart-axis__right { color: #92a9b6; }
 
   .modern-metric__top {
     display: flex;
