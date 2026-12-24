@@ -332,7 +332,7 @@
           <div class="nerd-panel__title">Power</div>
           <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'flash-outline', cls: 'm-amber', label: ('PERFORMANCE.INPUT_VOLTAGE' | translate), value: (info.power.voltage | number:'1.1-1'), unit: 'V', raw: info.power.voltage, min: info.power.voltageMin, max: info.power.voltageMax, dfmt: '1.1-1' }"></ng-container>
           <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'activity-outline', cls: 'm-blue', label: ('PERFORMANCE.INPUT_CURRENT' | translate), value: (info.power.currentA | number:'1.2-2'), unit: 'A', raw: info.power.currentA, min: (info.power.currentAMin ?? 0), max: (info.power.currentAMax ?? 6), dfmt: '1.0-0' }"></ng-container>
-          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'battery-outline', cls: 'm-amber', label: ('PERFORMANCE.POWER' | translate), value: (info.power.watts | number:'1.1-1'), unit: 'W', raw: info.power.watts, min: (info.power.min ?? 0), max: (info.power.max ?? info.power.watts), dfmt: '1.0-0' }"></ng-container>
+          <ng-container *ngTemplateOutlet="metricRow; context: { icon: 'battery-outline', cls: 'm-amber', label: ('PERFORMANCE.POWER' | translate), value: (info.power.watts | number:'1.1-1'), unit: 'W', raw: info.power.watts, min: (isModern ? 0 : (info.power.min ?? 0)), max: (info.power.max ?? info.power.watts), dfmt: '1.0-0' }"></ng-container>
         </div>
 
         <!-- Heat -->
