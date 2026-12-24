@@ -43,7 +43,7 @@ export class HomeGaiaComponent extends HomeComponent {
   }
 
   protected override get asicChartColor(): string {
-    if (this.isModern) return '#bd7770';
+    if (this.isModern) return '#8f8f63';
     return this.isGaiaDark ? '#55d0d8' : HOME_CFG.colors.asicTemp;
   }
 
