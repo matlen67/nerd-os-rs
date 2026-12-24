@@ -36,6 +36,8 @@ export class HomeGaiaComponent extends HomeComponent {
     return this.isGaiaDark || this.isModern;
   }
 
+  protected override get preserveCoreVoltagePrecision(): boolean { return this.isModern; }
+
   public metricProgress = metricProgress;
 
   protected override get hashrateColor(): string {

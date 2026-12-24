@@ -144,6 +144,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   protected get asicChartColor(): string { return HOME_CFG.colors.asicTemp; }
   protected get vregChartColor(): string { return HOME_CFG.colors.vregTemp; }
   protected get fillTemperatureAreas(): boolean { return true; }
+  protected get preserveCoreVoltagePrecision(): boolean { return false; }
 
   // CSS vars for meter bars (kept in sync with HOME_CFG)
   @HostBinding('style.--bar-fill') barFill: string = this.hashrateColor;
@@ -870,6 +871,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
         const derived = normalizeHomeTileInfo(info, {
           powerUsageAliases: HOME_CFG.tiles.powerUsageAliases,
           vrTempLimits: (BAR_LIMITS as any).vrTemp,
+          preserveCoreVoltagePrecision: this.preserveCoreVoltagePrecision,
         });
         this.currentInputBarMaxWanted = derived.currentInputBarMaxWanted;
         this.vrTempBarCritWanted = derived.vrTempBarCritWanted;

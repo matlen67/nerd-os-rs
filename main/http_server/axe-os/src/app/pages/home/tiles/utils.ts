@@ -625,6 +625,7 @@ export function normalizeHomeTileInfo(
   args: {
     powerUsageAliases: PowerUsageAliasCfg;
     vrTempLimits?: BarLimits;
+    preserveCoreVoltagePrecision?: boolean;
   }
 ): HomeTileDerivedFlags {
   if (!info) {
@@ -658,8 +659,11 @@ export function normalizeHomeTileInfo(
     const therm = info.thermal;
     therm.asicTemp  = parseFloat(Number(therm.asicTemp).toFixed(1));
     therm.vrTemp    = parseFloat(Number(therm.vrTemp).toFixed(1));
-    // coreVoltageActual already in V from v2 backend
-    info.power.coreVoltageActual = parseFloat(Number(info.power.coreVoltageActual).toFixed(2));
+    // Modern formats the measured voltage in millivolt precision at render time.
+    // Preserve the full API value so it is not rounded before the number pipe.
+    if (!args.preserveCoreVoltagePrecision) {
+      info.power.coreVoltageActual = parseFloat(Number(info.power.coreVoltageActual).toFixed(2));
+    }
   } catch {}
 
   const vrTempLimits = args.vrTempLimits ?? (BAR_LIMITS as any).vrTemp;
