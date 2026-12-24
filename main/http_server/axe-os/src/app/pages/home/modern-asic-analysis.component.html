@@ -1,12 +1,5 @@
 <div class="modern-asic__header">
   <span class="modern-asic__title">{{ 'HOME.ASIC_ANALYSIS' | translate }}</span>
-  <span class="modern-asic__total">
-    {{ 'HOME.ASIC_TOTAL_ERROR_RATE' | translate }}
-    <strong [class.modern-asic__warning]="analysis.totalErrorPct !== null && analysis.totalErrorPct >= errorHighlightPct"
-            [class.modern-asic__good]="analysis.totalErrorPct !== null && analysis.totalErrorPct < errorHighlightPct">
-      {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-2') + ' %' }}
-    </strong>
-  </span>
 </div>
 
 <ng-container *ngIf="analysis.chips.length; else noData">
@@ -26,11 +19,21 @@
       </span>
     </div>
   </div>
-  <div class="modern-asic__legend">
-    <span><i class="modern-asic__valid" aria-hidden="true"></i>{{ 'HOME.ASIC_VALID' | translate }}</span>
-    <span><i class="modern-asic__invalid" aria-hidden="true"></i>{{ 'HOME.ASIC_HARDWARE_ERRORS' | translate }}</span>
-  </div>
 </ng-container>
 <ng-template #noData>
   <span class="modern-asic__no-data">{{ 'HOME.ASIC_NO_DATA' | translate }}</span>
 </ng-template>
+
+<div class="modern-asic__footer">
+  <div class="modern-asic__legend" *ngIf="analysis.chips.length">
+    <span><i class="modern-asic__valid" aria-hidden="true"></i>{{ 'HOME.ASIC_VALID' | translate }}</span>
+    <span><i class="modern-asic__invalid" aria-hidden="true"></i>{{ 'HOME.ASIC_HARDWARE_ERRORS' | translate }}</span>
+  </div>
+  <span class="modern-asic__total">
+    {{ 'HOME.ASIC_TOTAL_ERROR_RATE' | translate }}
+    <strong [class.modern-asic__warning]="analysis.totalErrorPct !== null && analysis.totalErrorPct >= errorHighlightPct"
+            [class.modern-asic__good]="analysis.totalErrorPct !== null && analysis.totalErrorPct < errorHighlightPct">
+      {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-2') + ' %' }}
+    </strong>
+  </span>
+</div>

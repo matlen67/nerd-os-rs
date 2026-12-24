@@ -24,7 +24,17 @@
   color: var(--text-hint-color);
 }
 
+.modern-asic__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
 .modern-asic__total {
+  margin-left: auto;
+  text-align: right;
   font-size: 0.72rem;
   color: var(--text-hint-color);
   strong { margin-left: 0.2rem; white-space: nowrap; }
