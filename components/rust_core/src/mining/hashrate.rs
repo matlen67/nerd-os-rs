@@ -162,6 +162,19 @@ pub fn reset() {
     });
 }
 
+/// Experimental dashboard: true only if both real counter replies are recent.
+/// A non-responding chip is not the same as a chip reporting zero hashes.
+pub fn test_counter_fresh(index: usize) -> bool {
+    let now = now_us();
+    with(|m| {
+        m.chips.get(index).is_some_and(|c| {
+            [c.hashes.prev, c.errors.prev]
+                .iter()
+                .all(|p| p.is_some_and(|(t, _)| now.saturating_sub(t) <= 12_000_000))
+        })
+    })
+}
+
 /// The CAN slaves' total hashrate (GH/s), set by the CAN master.
 pub fn set_external(ghs: f32) {
     with(|m| m.external = ghs);

@@ -5,7 +5,7 @@
 //!
 //! Several tasks use one driver at the same time (jobs, results, counters,
 //! frequency changes), as before; the state is behind a mutex that is never
-//! held during UART I/O (a receive blocks up to 60 s).
+//! held during receive I/O (a receive blocks up to 60 s).
 //!
 //! A chip ID response shorter than 5 bytes is not counted.
 
@@ -95,6 +95,9 @@ struct State {
     asic_difficulty: u32,
     /// Chip address spacing (set by init).
     address_interval: u8,
+    /// Experimental requested core-enable state, not a hardware acknowledgement.
+    /// Volatile: a chain reset restores all four chips.
+    test_core_mask: u8,
 }
 
 pub struct Driver {
@@ -111,6 +114,7 @@ impl Driver {
                 actual_frequency: 0.0,
                 asic_difficulty: 0xffff_ffff,
                 address_interval: 2,
+                test_core_mask: 0x0f,
             }),
         }
     }
@@ -167,6 +171,57 @@ impl Driver {
     fn write_single(&self, uart: &mut impl Uart, addr: u8, reg: u8, value: [u8; 4]) {
         let [a, b, c, d] = value;
         self.send6(uart, CMD_WRITE_SINGLE, [addr, reg, a, b, c, d]);
+    }
+
+    /// Requested state, only meaningful for an enumerated four-chip BM1370 chain.
+    pub fn test_core_mask(&self) -> u8 {
+        self.state().test_core_mask
+    }
+
+    /// Experiment: send a core-register write to one BM1370. The regular init
+    /// opens the cores with CORE_EN (core register 2) = 0xaa; 0x00 is its
+    /// documented reset value. Whether writing it at runtime stops hashing
+    /// without affecting UART forwarding must be verified on the board.
+    /// Never change voltage, PLL, address assignment or the other chips.
+    /// Return the requested mask after transmitting, NOT verified hardware state.
+    pub fn set_test_core_enabled(
+        &self,
+        uart: &mut impl Uart,
+        index: u8,
+        enabled: bool,
+    ) -> Option<u8> {
+        if self.chip != Chip::Bm1370 || index >= 4 {
+            return None;
+        }
+        let mut s = self.state();
+        if s.address_interval != 64 {
+            return None;
+        }
+        let bit = 1u8 << index;
+        let next = if enabled {
+            s.test_core_mask | bit
+        } else {
+            s.test_core_mask & !bit
+        };
+        // Full mining pause is the existing power-off function. Keep one core
+        // group requested active in this experiment.
+        if next == 0 {
+            return None;
+        }
+        let addr = index * s.address_interval;
+        self.write_single(
+            uart,
+            addr,
+            0x3c,
+            [0x80, 0x00, 0x82, if enabled { 0xaa } else { 0x00 }],
+        );
+        s.test_core_mask = next;
+        log!(
+            Info,
+            TAG,
+            "ASIC {index} experimental CORE_EN request: {enabled}, mask {next:#04x}"
+        );
+        Some(next)
     }
 
     /// Reads register 0 on all chips and counts the chip ID responses.
@@ -417,6 +472,8 @@ impl Driver {
             );
         }
 
+        self.state().test_core_mask = 0x0f;
+
         // core register control
         let core: &[[u8; 4]] = match chip {
             Chip::Bm1366 => &[[0x80, 0x00, 0x85, 0x40], [0x80, 0x00, 0x80, 0x20]],
@@ -495,6 +552,50 @@ fn next_power_of_two(n: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[derive(Default)]
+    struct Capture(Vec<Vec<u8>>);
+    impl Uart for Capture {
+        fn send(&mut self, data: &[u8]) {
+            self.0.push(data.to_vec());
+        }
+        fn rx(&mut self, _: &mut [u8], _: u16) -> i32 {
+            0
+        }
+        fn clear(&mut self) {}
+        fn delay_ms(&mut self, _: u32) {}
+    }
+
+    #[test]
+    fn test_core_control_targets_only_one_chip_and_is_reversible() {
+        let d = Driver::new(Chip::Bm1370);
+        let mut uart = Capture::default();
+        assert_eq!(d.set_test_core_enabled(&mut uart, 0, false), None);
+        d.set_address_interval(64);
+        assert_eq!(d.set_test_core_enabled(&mut uart, 2, false), Some(0b1011));
+        assert_eq!(
+            uart.0[0],
+            encode_frame(CMD_WRITE_SINGLE, &[0x80, 0x3c, 0x80, 0, 0x82, 0])
+        );
+        assert_eq!(d.set_test_core_enabled(&mut uart, 2, true), Some(15));
+        assert_eq!(
+            uart.0[1],
+            encode_frame(CMD_WRITE_SINGLE, &[0x80, 0x3c, 0x80, 0, 0x82, 0xaa])
+        );
+        assert_eq!(d.set_test_core_enabled(&mut uart, 3, false), Some(7));
+        assert_eq!(d.set_test_core_enabled(&mut uart, 1, false), Some(5));
+        assert_eq!(d.set_test_core_enabled(&mut uart, 0, false), Some(4));
+        let sent = uart.0.len();
+        assert_eq!(d.set_test_core_enabled(&mut uart, 2, false), None);
+        assert_eq!(d.set_test_core_enabled(&mut uart, 4, false), None);
+        assert_eq!(
+            Driver::new(Chip::Bm1368).set_test_core_enabled(&mut uart, 0, false),
+            None
+        );
+        assert_eq!(uart.0.len(), sent);
+        d.reset();
+        assert_eq!(d.test_core_mask(), 15);
+    }
 
     #[test]
     fn mhz_formats_like_printf() {

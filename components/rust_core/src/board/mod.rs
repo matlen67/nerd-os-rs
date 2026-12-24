@@ -738,6 +738,36 @@ impl Board {
         self.asic.get().copied()
     }
 
+    /// This experiment is intentionally limited to a fully detected NerdQAxe++.
+    /// Other models and incomplete chains keep their original behaviour.
+    pub fn test_asic_mask(&self) -> Option<u8> {
+        let s = self.state();
+        if s.id != NerdQAxePlus2
+            || s.p.asic_count != 4
+            || s.chips_detected != 4
+            || !s.initialized
+            || s.shutdown
+            || crate::mining::pause::state() != crate::mining::pause::State::Running
+        {
+            return None;
+        }
+        drop(s);
+        self.with_asic(None, |a| Some(a.driver().test_core_mask()))
+    }
+
+    /// Serialize the request against board shutdown/resume using the same
+    /// hardware lock as the normal board power operations.
+    pub fn set_test_asic_enabled(&self, index: u8, enabled: bool) -> Option<u8> {
+        let _hw = self.hw();
+        self.test_asic_mask()?;
+        if crate::power::mgmt::is_shutdown() {
+            return None;
+        }
+        self.with_asic(None, |a| {
+            a.run(|d, u| d.set_test_core_enabled(u, index, enabled))
+        })
+    }
+
     /// The ASIC's small core count (0 before the ASICs are initialized).
     pub fn small_core_count(&self) -> u16 {
         if !self.state().initialized {

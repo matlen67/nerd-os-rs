@@ -386,6 +386,8 @@ fn dashboard() {
             frequency: s.frequency,
             asic_count: n,
             small_core_count: s.small_core_count,
+            test_asic_mask: None,
+            test_counter_fresh: Vec::new(),
             chip_hashrate: rates,
             chip_error_rate: errors,
             asic_temps: temps,

@@ -30,6 +30,10 @@ export interface IDashboardV2Performance {
     asicCount: number;
     smallCoreCount: number;
     chips?: IDashboardV2Chip[];
+    /** Experimental core-enable request, not a measured hardware state. */
+    testAsicMask?: number;
+    /** Whether both ASIC counter replies are recent. Missing is not zero. */
+    testCounterFresh?: boolean[];
 }
 
 export interface IDashboardV2Power {

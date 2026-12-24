@@ -70,6 +70,9 @@ pub struct Dashboard {
     pub frequency: c_int,
     pub asic_count: c_int,
     pub small_core_count: c_int,
+    /// Requested ASIC core-enable mask; absent outside this hardware experiment.
+    pub test_asic_mask: Option<u8>,
+    pub test_counter_fresh: Vec<bool>,
     /// `asic_count` entries each
     pub chip_hashrate: Vec<f32>,
     pub chip_error_rate: Vec<f32>,
@@ -154,6 +157,13 @@ pub fn dashboard(s: &Dashboard) -> Json {
         })
         .collect();
     perf.arr("chips", chips);
+    if let Some(mask) = s.test_asic_mask {
+        perf.uint("testAsicMask", mask as u64);
+        perf.arr(
+            "testCounterFresh",
+            s.test_counter_fresh.iter().copied().map(Json::Bool).collect(),
+        );
+    }
     d.obj("performance", perf);
 
     let mut pwr = Obj::new();
@@ -302,6 +312,16 @@ pub(crate) fn get(req: &mut Request) -> EspErr {
     d.frequency = b.asic_frequency;
     d.asic_count = b.asic_count;
     d.small_core_count = small_core_count();
+    d.test_asic_mask = if d.shutdown {
+        None
+    } else {
+        crate::board::get().and_then(|b| b.test_asic_mask())
+    };
+    if d.test_asic_mask.is_some() {
+        d.test_counter_fresh = (0..4)
+            .map(crate::mining::hashrate::test_counter_fresh)
+            .collect();
+    }
 
     // per chip: valid and error hashrate (GH/s, the ASIC counters), temp
     for i in 0..b.asic_count.max(0) {
@@ -407,4 +427,39 @@ pub(crate) fn last_block_seen(req: &mut Request) -> EspErr {
     let mut d = Obj::new();
     d.bool("ok", true);
     send_doc(req, d.into())
+}
+
+// Private dashboard action for the hardware experiment. There is deliberately
+// no persisted setting or separate automation route. The reply acknowledges
+// sending a command, not the physical state of the chip.
+pub(crate) fn asic_test(req: &mut Request) -> EspErr {
+    use crate::http::reply::send_err;
+    use crate::http::settings::{boolean, field, uint};
+    use crate::idf::httpd::err;
+    let body = match crate::http::server::read_body(req) {
+        Ok(b) => b,
+        Err(e) => return e,
+    };
+    let Ok(doc) = crate::util::ajson::deserialize(&body) else {
+        return send_err(req, err::E400_BAD_REQUEST, c"Invalid JSON");
+    };
+    let (Some(index), Some(enabled)) =
+        (uint(field(&doc, "asicIndex"), 3), boolean(field(&doc, "enabled")))
+    else {
+        return send_err(
+            req,
+            err::E400_BAD_REQUEST,
+            c"Expected asicIndex 0..3 and enabled boolean",
+        );
+    };
+    let result = crate::board::get().and_then(|b| b.set_test_asic_enabled(index as u8, enabled));
+    set_json(req);
+    let mut reply = Obj::new();
+    if let Some(mask) = result {
+        reply.bool("ok", true).uint("testAsicMask", mask as u64);
+    } else {
+        req.set_status(c"409 Conflict");
+        reply.bool("ok", false);
+    }
+    send_doc(req, reply.into())
 }

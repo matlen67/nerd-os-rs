@@ -49,14 +49,19 @@
   display: grid;
   // Fixed numeric column widths keep the track width comparable even when
   // the displayed numbers have different digit counts.
-  grid-template-columns: 3.1rem minmax(0, 1fr) 6.4rem 3.5rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 6.4rem 3.5rem;
   align-items: center;
   column-gap: 0.45rem;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
-.modern-asic__chip { font-weight: 700; white-space: nowrap; }
+.modern-asic__chip { font-weight: 700; white-space: nowrap; display: inline-flex; gap: 0.3rem; align-items: center; margin: 0; }
+.modern-asic__check { width: 0.85rem; height: 0.85rem; flex: 0 0 auto; margin: 0; accent-color: var(--modern-asic-valid); cursor: pointer; }
+.modern-asic__check:disabled { cursor: not-allowed; }
+.modern-asic__test-count { color: var(--text-hint-color); font-size: 0.7rem; }
+.modern-asic__test-note { color: var(--text-hint-color); font-size: 0.68rem; line-height: 1.4; margin: 0.35rem 0; }
+.modern-asic__test-note [role="status"] { color: var(--text-basic-color); }
 .modern-asic__rate { text-align: right; white-space: nowrap; }
 .modern-asic__rate small { color: var(--text-hint-color); font-size: 0.65rem; }
 .modern-asic__error { text-align: right; font-weight: 700; white-space: nowrap; }

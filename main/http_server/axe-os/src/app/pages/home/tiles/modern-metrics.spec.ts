@@ -1,4 +1,4 @@
-import { analyzeAsics, metricProgress } from './modern-metrics';
+import { analyzeAsics, metricProgress, expectedAsicCount } from './modern-metrics';
 
 describe('Modern metric progress', () => {
   it('uses the supplied gauge range and clamps readings outside it', () => {
@@ -68,5 +68,26 @@ describe('Modern ASIC analysis', () => {
     expect(invalid.chips[0].validWidth).toBe(0);
     expect(invalid.chips[1].validGh).toBeNull();
     expect(invalid.chips[1].invalidGh).toBeNull();
+  });
+});
+
+
+describe('ASIC test telemetry', () => {
+  it('uses the requested active count for the expected target, not for readings', () => {
+    expect(expectedAsicCount({ asicCount: 4, testAsicMask: 0b0101 })).toBe(2);
+    expect(expectedAsicCount({ asicCount: 4, testAsicMask: 0 })).toBe(4);
+    expect(expectedAsicCount({ asicCount: 1, testAsicMask: 3 })).toBe(1);
+    expect(expectedAsicCount({ asicCount: 4 })).toBe(4);
+  });
+
+  it('does not confuse a missing response with a zero hashrate', () => {
+    const observed = analyzeAsics({
+      asicCount: 2,
+      chips: [{ hashRate: 1200, errorHashRate: 0 }, { hashRate: 0, errorHashRate: 0 }],
+      testCounterFresh: [false, true],
+    });
+    expect(observed.chips[0].validGh).toBeNull();
+    expect(observed.chips[1].validGh).toBe(0);
+    expect(observed.totalErrorPct).toBeNull();
   });
 });

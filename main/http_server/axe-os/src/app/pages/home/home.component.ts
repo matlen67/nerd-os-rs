@@ -1,4 +1,5 @@
 import { hardwareBoardError, hardwareBoardErrorHint } from '../../models/board-error';
+import { expectedAsicCount } from './tiles/modern-metrics';
 import {
   Component,
   AfterViewChecked,
@@ -824,7 +825,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
         // expectedHashRate$ returns an "expected" value used in UI. For internal comparisons
         // we keep everything in H/s to match live pool sums and chart values.
         try {
-          const expectedGh = Math.floor(Number(info.performance.frequency) * ((Number(info.performance.smallCoreCount) * Number(info.performance.asicCount)) / 1000));
+          const expectedGh = Math.floor(Number(info.performance.frequency) * ((Number(info.performance.smallCoreCount) * expectedAsicCount(info.performance)) / 1000));
           const expectedHs = Number.isFinite(expectedGh) && expectedGh > 0 ? expectedGh * 1e9 : 0;
           this.expectedHashrateHsLast = expectedHs;
         } catch {
@@ -885,7 +886,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
 
     this.expectedHashRate$ = this.info$.pipe(map(info => {
       if (!info || info.performance.frequency == null || info.performance.smallCoreCount == null || info.performance.asicCount == null) return undefined;
-      const val = Math.floor(info.performance.frequency * ((info.performance.smallCoreCount * info.performance.asicCount) / 1000));
+      const val = Math.floor(info.performance.frequency * ((info.performance.smallCoreCount * expectedAsicCount(info.performance)) / 1000));
       return Number.isFinite(val) ? val : undefined;
     }));
 

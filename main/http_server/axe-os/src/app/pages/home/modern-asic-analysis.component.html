@@ -1,18 +1,26 @@
 <div class="modern-asic__header">
   <span class="modern-asic__title">{{ 'HOME.ASIC_ANALYSIS' | translate }}</span>
+  <span *ngIf="mask !== null" class="modern-asic__test-count">Test: {{ requestedCount }}/4 requested on</span>
 </div>
 
 <ng-container *ngIf="analysis.chips.length; else noData">
   <div class="modern-asic__rows">
     <div *ngFor="let chip of analysis.chips; trackBy: trackByChip" class="modern-asic__row">
-      <span class="modern-asic__chip">ASIC {{ chip.index }}</span>
+      <label class="modern-asic__chip">
+        <input *ngIf="mask !== null" class="modern-asic__check" type="checkbox"
+               [checked]="requested(chip.index)" [disabled]="toggleDisabled(chip.index)"
+               [attr.aria-label]="'Request ASIC ' + chip.index + ' cores enabled (experimental)'"
+               [attr.title]="requestedCount === 1 && requested(chip.index) ? 'Use Mining Pause to stop all ASICs' : 'Requested state; verify measured hashrate'"
+               (change)="toggle(chip.index, $event)">
+        ASIC {{ chip.index }}
+      </label>
       <div class="modern-asic__bar" role="img"
            [attr.aria-label]="('HOME.ASIC_VALID_HASHRATE' | translate) + ': ' + (chip.validGh === null ? '—' : (chip.validGh | number:'1.1-2') + ' GH/s') + '; ' + ('HOME.ASIC_INVALID_HASHRATE' | translate) + ': ' + (chip.invalidGh === null ? '—' : (chip.invalidGh | number:'1.1-3') + ' GH/s')"
            [attr.title]="('HOME.ASIC_VALID_HASHRATE' | translate) + ': ' + (chip.validGh === null ? '—' : (chip.validGh | number:'1.1-2') + ' GH/s') + '; ' + ('HOME.ASIC_INVALID_HASHRATE' | translate) + ': ' + (chip.invalidGh === null ? '—' : (chip.invalidGh | number:'1.1-3') + ' GH/s')">
         <span class="modern-asic__valid" [style.width.%]="chip.validWidth"></span>
         <span class="modern-asic__invalid" [style.width.%]="chip.invalidWidth"></span>
       </div>
-      <span class="modern-asic__rate">{{ chip.validGh === null ? '—' : (chip.validGh | number:'1.1-1') }}<small *ngIf="chip.validGh !== null"> GH/s</small></span>
+      <span class="modern-asic__rate" [attr.title]="counterFresh && !counterFresh[chip.index - 1] ? 'No recent ASIC counter response' : null">{{ chip.validGh === null ? '—' : (chip.validGh | number:'1.1-1') }}<small *ngIf="chip.validGh !== null"> GH/s</small></span>
       <span class="modern-asic__error" [class.modern-asic__warning]="chip.errorPct !== null && chip.errorPct >= errorHighlightPct"
             [class.modern-asic__good]="chip.errorPct !== null && chip.errorPct < errorHighlightPct">
         {{ chip.errorPct === null ? '—' : (chip.errorPct | number:'1.2-2') + ' %' }}
@@ -20,6 +28,11 @@
     </div>
   </div>
 </ng-container>
+<div *ngIf="mask !== null" class="modern-asic__test-note">
+  Experimental · unchecked = off requested, not verified.
+  <span *ngIf="counterFresh?.includes(false)"> Missing counter replies; miner totals may be stale.</span>
+  <div *ngIf="message" role="status">{{ message }}</div>
+</div>
 <ng-template #noData>
   <span class="modern-asic__no-data">{{ 'HOME.ASIC_NO_DATA' | translate }}</span>
 </ng-template>

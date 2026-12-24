@@ -25,6 +25,14 @@ export function metricProgress(value: number | null | undefined, min: number | n
   return toPct(value, min, max);
 }
 
+/** Only a valid experimental request may change the expected hash target. */
+export function expectedAsicCount(performance: Pick<IDashboardV2Performance, 'asicCount' | 'testAsicMask'>): number {
+  const mask = performance.testAsicMask;
+  if (performance.asicCount !== 4 || typeof mask !== 'number' ||
+      !Number.isInteger(mask) || mask < 1 || mask > 15) return performance.asicCount;
+  return [1, 2, 4, 8].filter(bit => (mask & bit) !== 0).length;
+}
+
 function measuredRate(value: unknown): number | null {
   return finiteNumber(value) && value >= 0 ? value : null;
 }
@@ -43,11 +51,12 @@ function errorPercentage(valid: number | null, invalid: number | null): number |
  * stacked bars share the same scale (largest ASIC's valid + error GH/s), so
  * their lengths show comparable total hashrates, not merely error fractions.
  */
-export function analyzeAsics(performance: Pick<IDashboardV2Performance, 'chips' | 'asicCount'>): AsicAnalysis {
+export function analyzeAsics(performance: Pick<IDashboardV2Performance, 'chips' | 'asicCount' | 'testCounterFresh'>): AsicAnalysis {
   const reported = Array.isArray(performance.chips) ? performance.chips : [];
   const readings = reported.map((chip, i) => {
-    const validGh = measuredRate(chip?.hashRate);
-    const invalidGh = measuredRate(chip?.errorHashRate);
+    const fresh = performance.testCounterFresh === undefined || performance.testCounterFresh[i] === true;
+    const validGh = fresh ? measuredRate(chip?.hashRate) : null;
+    const invalidGh = fresh ? measuredRate(chip?.errorHashRate) : null;
     return { index: i + 1, validGh, invalidGh, total: totalRate(validGh, invalidGh) };
   });
   const scale = readings.reduce((max, chip) => Math.max(max, chip.total ?? 0), 0);
