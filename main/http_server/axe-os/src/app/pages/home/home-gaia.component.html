@@ -46,7 +46,7 @@
         <!-- 1) Hash Rate -->
         <div class="nerd-stat nerd-stat--hash">
           <div class="nerd-stat__top">
-            <span class="nerd-stat__icon"><nb-icon icon="flash-outline"></nb-icon></span>
+            <span *ngIf="!isModern" class="nerd-stat__icon"><nb-icon icon="flash-outline"></nb-icon></span>
             <span class="nerd-stat__head">{{ 'HOME.HASH_RATE' | translate }}</span>
           </div>
           <span class="nerd-stat__value">{{ info.performance.hashRate | hashValue | number:'1.2-2' }}<span class="nerd-stat__unit">{{ info.performance.hashRate | hashUnit: ('UNITS.HASHRATE' | translate) }}</span></span>
@@ -58,7 +58,7 @@
         <!-- 2) Shares -->
         <div class="nerd-stat nerd-stat--shares">
           <div class="nerd-stat__top">
-            <span class="nerd-stat__icon"><nb-icon icon="paper-plane-outline"></nb-icon></span>
+            <span *ngIf="!isModern" class="nerd-stat__icon"><nb-icon icon="paper-plane-outline"></nb-icon></span>
             <span class="nerd-stat__head">{{ 'HOME.SHARES' | translate }}</span>
           </div>
           <span class="nerd-stat__value">{{ (info.performance.sharesAccepted ?? 0) | number:'1.0-0' }}</span>
@@ -71,7 +71,7 @@
         <!-- 3) Efficiency -->
         <div class="nerd-stat nerd-stat--eff">
           <div class="nerd-stat__top">
-            <span class="nerd-stat__icon"><nb-icon icon="trending-up-outline"></nb-icon></span>
+            <span *ngIf="!isModern" class="nerd-stat__icon"><nb-icon icon="trending-up-outline"></nb-icon></span>
             <span class="nerd-stat__head">{{ 'HOME.EFFICIENCY' | translate }}</span>
           </div>
           <span class="nerd-stat__value">{{ info.power.watts / (info.performance.hashRate / 1000) | number:'1.2-2' }}<span class="nerd-stat__unit">J/Th</span></span>
@@ -81,7 +81,7 @@
         <!-- 4) Best Difficulty -->
         <div class="nerd-stat nerd-stat--best">
           <div class="nerd-stat__top">
-            <span class="nerd-stat__icon"><nb-icon icon="star-outline"></nb-icon></span>
+            <span *ngIf="!isModern" class="nerd-stat__icon"><nb-icon icon="star-outline"></nb-icon></span>
             <span class="nerd-stat__head">{{ 'PERFORMANCE.BEST_DIFFICULTY' | translate }}</span>
           </div>
           <span class="nerd-stat__value">
