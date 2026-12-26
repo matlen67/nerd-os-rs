@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 use crate::log::log;
 use crate::mining::hashrate;
 use crate::mining::jobs::{self, BmJob, CAN_SLAVE_MAX, JOB_TABLES};
-use crate::mining::nonce_difficulty;
+use crate::mining::{dashboard, nonce_hash_and_difficulty, reversed};
 use crate::util::cutil::fixed;
 
 // ---------------------------------------------------------------------------
@@ -275,7 +275,7 @@ impl ResultTask {
         };
         // the chips return the rolled bits only
         let version = r.rolled_version | j.version;
-        let diff = nonce_difficulty(
+        let (hash, diff) = nonce_hash_and_difficulty(
             version,
             &j.prev_block_hash,
             &j.merkle_root,
@@ -320,6 +320,7 @@ impl ResultTask {
         }
         if !duplicate && diff >= max {
             env.push_share(r.asic_nr);
+            dashboard::record_share(j.pool_id, reversed(&hash), diff);
         }
         // duplicates go to the pool too (and are counted as rejected there)
         if diff >= j.pool_diff as f64 {

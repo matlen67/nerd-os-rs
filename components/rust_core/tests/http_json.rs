@@ -412,6 +412,7 @@ fn dashboard() {
             has_can_extension: r.bool(),
             can_enabled: r.bool(),
             coinbase: cb,
+            mining_details: None,
             history_requested: r.below(3) == 0,
             history_start: 0,
             history_span_ms: 0,

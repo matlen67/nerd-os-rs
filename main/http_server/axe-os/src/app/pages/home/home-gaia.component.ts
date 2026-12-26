@@ -37,6 +37,7 @@ export class HomeGaiaComponent extends HomeComponent {
   }
 
   protected override get preserveCoreVoltagePrecision(): boolean { return this.isModern; }
+  protected override get requestMiningDetails(): boolean { return this.isModern; }
 
   public metricProgress = metricProgress;
 

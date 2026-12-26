@@ -153,7 +153,7 @@ fn decode_varint(data: &[u8], offset: &mut usize) -> u64 {
 /// unlike comparing address strings.
 ///
 /// Like the C version, the Base58Check checksum is not verified.
-fn address_to_script_pubkey(addr: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn address_to_script_pubkey(addr: &[u8]) -> Option<Vec<u8>> {
     if addr.is_empty() {
         return None;
     }
@@ -287,6 +287,85 @@ fn cashaddr_polymod(values: impl Iterator<Item = u8>) -> u64 {
         }
     }
     c ^ 1
+}
+
+/// A recipient address for the dashboard, only when the configured user's
+/// address identifies an encoding/network. Unknown scripts remain raw scripts.
+pub(crate) fn dashboard_recipient(script: &[u8], user: &[u8]) -> Option<String> {
+    let legacy = match script {
+        [OP_DUP, OP_HASH160, OP_PUSHDATA_20, h @ .., OP_EQUALVERIFY, OP_CHECKSIG]
+            if h.len() == 20 => Some((0u8, h)),
+        [OP_HASH160, OP_PUSHDATA_20, h @ .., OP_EQUAL]
+            if h.len() == 20 => Some((8u8, h)),
+        _ => None,
+    };
+    if cashaddr_to_script_pubkey(user).is_some() {
+        let (version, hash) = legacy.or_else(|| match script {
+            [OP_HASH256, OP_PUSHDATA_32, h @ .., OP_EQUAL] if h.len() == 32 => Some((11, h)),
+            _ => None,
+        })?;
+        let mut words = Vec::new();
+        let (mut acc, mut bits) = (0u16, 0u8);
+        for b in core::iter::once(version).chain(hash.iter().copied()) {
+            acc = ((acc << 8) | u16::from(b)) & 0x0fff;
+            bits += 8;
+            while bits >= 5 {
+                bits -= 5;
+                words.push(((acc >> bits) & 31) as u8);
+            }
+        }
+        if bits > 0 {
+            words.push(((acc << (5 - bits)) & 31) as u8);
+        }
+        let prefix = b"bitcoincash";
+        let checksum = cashaddr_polymod(
+            prefix.iter().map(|b| b & 31).chain([0])
+                .chain(words.iter().copied()).chain([0; 8]),
+        );
+        let alphabet = b"qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+        let mut address = String::from("bitcoincash:");
+        for word in words.into_iter().chain((0..8).rev().map(|i| ((checksum >> (5*i)) & 31) as u8)) {
+            address.push(alphabet[word as usize] as char);
+        }
+        return Some(address);
+    }
+
+    let hrp = core::str::from_utf8(user).ok()
+        .and_then(|s| bech32::segwit::decode(s).ok())
+        .map(|(hrp, _, _)| hrp)
+        .filter(|hrp| [bech32::hrp::BC, bech32::hrp::TB, bech32::hrp::BCRT].contains(hrp));
+    let testnet = if let Some(hrp) = hrp {
+        match script {
+            [OP_0, OP_PUSHDATA_20, h @ ..] if h.len() == 20 => return bech32::segwit::encode_v0(hrp, h).ok(),
+            [OP_0, OP_PUSHDATA_32, h @ ..] if h.len() == 32 => return bech32::segwit::encode_v0(hrp, h).ok(),
+            [OP_1, OP_PUSHDATA_32, h @ ..] if h.len() == 32 => return bech32::segwit::encode_v1(hrp, h).ok(),
+            _ => {}
+        }
+        hrp != bech32::hrp::BC
+    } else {
+        let decoded = bs58::decode(user).into_vec().ok()?;
+        if decoded.len() != 25 || crate::mining::sha256d(&decoded[..21])[..4] != decoded[21..] {
+            return None;
+        }
+        match decoded[0] {
+            0 | 5 => false,
+            0x6f | 0xc4 => true,
+            _ => return None,
+        }
+    };
+    let (kind, h) = legacy?;
+    let version = match (testnet, kind) {
+        (false, 0) => 0,
+        (false, _) => 5,
+        (true, 0) => 0x6f,
+        (true, _) => 0xc4,
+    };
+    let mut payload = [0u8; 25];
+    payload[0] = version;
+    payload[1..21].copy_from_slice(h);
+    let digest = crate::mining::sha256d(&payload[..21]);
+    payload[21..].copy_from_slice(&digest[..4]);
+    Some(bs58::encode(payload).into_string())
 }
 
 /// Decodes the coinbase of a `mining.notify` into `result`.
@@ -684,6 +763,24 @@ mod tests {
         ] {
             assert_eq!(address_to_script_pubkey(addr.as_bytes()), None, "{addr}");
         }
+    }
+
+    #[test]
+    fn dashboard_recipient_uses_the_configured_address_encoding() {
+        for addr in [
+            "bitcoincash:qr6m7j9njldwwzlg9v7v53unlr4jkmx6eylep8ekg2",
+            "bitcoincash:pp3wjpa3tjlj042z2wv7hahsldgwhwy0rqj4ep4zle",
+            "bitcoincash:pvqqzqsrqszsvpcgpy9qkrqdpc83qygjzv2p29shrqv35xcur50p7h2c7ctj5",
+            "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        ] {
+            let script = address_to_script_pubkey(addr.as_bytes()).unwrap();
+            assert_eq!(dashboard_recipient(&script, addr.as_bytes()).as_deref(), Some(addr));
+            assert!(dashboard_recipient(&script, b"pool-account").is_none());
+        }
+        let user = bech32::segwit::encode_v0(bech32::hrp::BC, &[1; 20]).unwrap();
+        let recipient = bech32::segwit::encode_v0(bech32::hrp::BC, &[2; 20]).unwrap();
+        let script = address_to_script_pubkey(recipient.as_bytes()).unwrap();
+        assert_eq!(dashboard_recipient(&script, user.as_bytes()).as_deref(), Some(recipient.as_str()));
     }
 
     #[test]

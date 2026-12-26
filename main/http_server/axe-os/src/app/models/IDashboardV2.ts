@@ -126,6 +126,40 @@ export interface IDashboardV2LastBlock {
     seen?: boolean;      // the banner was closed (in any browser) or a key pressed on the display
 }
 
+export interface IDashboardV2MiningOutput {
+    satoshis: number;
+    isUser: boolean;
+    opReturn: boolean;
+    address?: string;
+    script: string;
+    scriptTruncated: boolean;
+}
+
+export interface IDashboardV2MiningJob {
+    pool: number;
+    previousBlockHash?: string;
+    merkleDepth?: number;
+    blockHeight?: number;
+    scriptSig?: string;
+    totalSatoshis?: number;
+    userSatoshis?: number;
+    outputCount?: number;
+    outputs?: IDashboardV2MiningOutput[];
+}
+
+export interface IDashboardV2LiveShare {
+    pool: number;
+    hash: string;
+    difficulty: number;
+    verified: number;
+    ageSeconds: number;
+}
+
+export interface IDashboardV2MiningDetails {
+    jobs: IDashboardV2MiningJob[];
+    shares: IDashboardV2LiveShare[];
+}
+
 export interface IDashboardV2 {
     system: IDashboardV2System;
     performance: IDashboardV2Performance;
@@ -135,5 +169,6 @@ export interface IDashboardV2 {
     can: IDashboardV2Can;
     coinbase: IDashboardV2Coinbase;
     lastBlock?: IDashboardV2LastBlock | null;
+    miningDetails?: IDashboardV2MiningDetails;
     history?: IHistory;
 }

@@ -1,0 +1,73 @@
+<section class="mining-card">
+  <h2>{{ 'HOME.MINING_NOW' | translate }}</h2>
+  <div class="mining-pool" *ngFor="let p of pools; trackBy: trackPool">
+    <div class="pool-heading">
+      <strong class="height">{{ p.job?.blockHeight ? (p.job?.blockHeight | number:'1.0-0') : '—' }}</strong>
+      <span class="pool-name" [title]="p.pool.host">Pool {{ p.index + 1 }} · {{ p.pool.host }}</span>
+    </div>
+    <div class="tag" *ngIf="p.job?.scriptSig">{{ p.job?.scriptSig }}</div>
+    <ng-container *ngIf="p.job as j; else waitingJob">
+      <div class="metric">
+        <span>{{ 'HOME.MINING_REWARD' | translate }}</span>
+        <strong>{{ j.totalSatoshis !== undefined ? (j.totalSatoshis / 100000000 | number:'1.8-8') : '—' }}<small *ngIf="j.totalSatoshis !== undefined"> {{ 'HOME.MINING_COINS' | translate }}</small></strong>
+      </div>
+      <div class="metric">
+        <span>{{ 'HOME.MINING_TRANSACTIONS' | translate }}</span>
+        <strong>{{ p.txUpper === undefined ? '—' : '≤ ' + (p.txUpper | number:'1.0-0') }}<small *ngIf="p.txUpper !== undefined"> ({{ 'HOME.MINING_MERKLE_DEPTH' | translate }} {{ j.merkleDepth }})</small></strong>
+      </div>
+      <div class="metric">
+        <span>{{ 'HOME.MINING_PREVIOUS_BLOCK' | translate }}</span>
+        <code class="hash previous" [title]="j.previousBlockHash || ''">{{ j.previousBlockHash || '—' }}</code>
+      </div>
+      <div class="metric">
+        <span>{{ 'HOME.MINING_PAYOUT' | translate }}</span>
+        <strong [class.matched]="p.payoutPct !== undefined && p.payoutPct > 0" [class.unmatched]="p.payoutPct === 0">
+          {{ j.userSatoshis === undefined ? '—' : (j.userSatoshis / 100000000 | number:'1.8-8') }}
+          <small *ngIf="p.payoutPct !== undefined"> {{ 'HOME.MINING_COINS' | translate }} ({{ p.payoutPct | number:'1.1-1' }}%)</small>
+        </strong>
+      </div>
+      <div class="output-list" *ngIf="j.outputs?.length">
+        <div class="output" *ngFor="let output of j.outputs">
+          <span class="output-label" [class.matched]="output.isUser" [title]="output.isUser ? p.address : (output.address || output.script)">
+            <ng-container *ngIf="output.isUser; else otherOutput">{{ 'HOME.MINING_YOU' | translate }} · {{ p.address }}</ng-container>
+            <ng-template #otherOutput>
+              <ng-container *ngIf="output.opReturn; else script">OP_RETURN</ng-container>
+              <ng-template #script>
+                <ng-container *ngIf="output.address; else rawScript">{{ output.address }}</ng-container>
+                <ng-template #rawScript><span class="script-label">{{ 'HOME.MINING_SCRIPT' | translate }} · </span><code>{{ output.script }}{{ output.scriptTruncated ? '…' : '' }}</code></ng-template>
+              </ng-template>
+            </ng-template>
+          </span>
+          <strong>{{ output.satoshis / 100000000 | number:'1.8-8' }}</strong>
+        </div>
+        <div class="muted" *ngIf="(j.outputCount ?? 0) > (j.outputs?.length ?? 0)">
+          {{ 'HOME.MINING_OUTPUTS_MORE' | translate:{ count: (j.outputCount ?? 0) - (j.outputs?.length ?? 0) } }}
+        </div>
+      </div>
+      <div class="muted" *ngIf="p.legacy">{{ 'HOME.MINING_LEGACY' | translate }}</div>
+    </ng-container>
+    <ng-template #waitingJob><div class="muted">{{ 'HOME.MINING_WAIT_JOB' | translate }}</div></ng-template>
+  </div>
+  <div class="muted" *ngIf="!pools.length">{{ 'HOME.MINING_WAIT_JOB' | translate }}</div>
+</section>
+<section class="mining-card">
+  <h2>{{ 'HOME.MINING_LIVE_HASH' | translate }}</h2>
+  <div class="mining-pool" *ngFor="let p of pools; trackBy: trackPool">
+    <div class="share-heading" *ngIf="pools.length > 1 || p.share">
+      <span class="pool-name" [title]="p.pool.host">Pool {{ p.index + 1 }} · {{ p.pool.host }}</span>
+      <strong *ngIf="p.share as s">{{ 'POOL_INFO.DIFF' | translate }} {{ s.difficulty | humanReadable }}</strong>
+    </div>
+    <ng-container *ngIf="p.share as s; else waitingShare">
+      <code class="hash live" [title]="s.hash"><span class="leading-zeros">{{ p.zeros }}</span>{{ p.hashRest }}</code>
+      <div class="share-caption">
+        {{ 'HOME.MINING_LEADING_ZEROS' | translate:{ count: p.zeros.length } }} ·
+        {{ 'HOME.MINING_VERIFIED' | translate:{ count: (s.verified | number:'1.0-0') } }} ·
+        {{ 'HOME.MINING_SHARE_AGE' | translate:{ seconds: (s.ageSeconds | number:'1.0-0') } }}
+      </div>
+    </ng-container>
+    <ng-template #waitingShare>
+      <div class="muted">{{ (p.legacy ? 'HOME.MINING_LIVE_UNAVAILABLE' : 'HOME.MINING_WAIT_SHARE') | translate }}</div>
+    </ng-template>
+  </div>
+  <div class="muted" *ngIf="!pools.length">{{ 'HOME.MINING_WAIT_SHARE' | translate }}</div>
+</section>

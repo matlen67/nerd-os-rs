@@ -108,6 +108,7 @@ Real-time mining telemetry. Used by the Home page (polled every 2s).
 | `cur` | uint64 | Client's current timestamp for clock-drift compensation. |
 | `limit` | uint32 | Max history data points (capped at 1000). |
 | `historySpan` | uint64 | History window in ms (default 1h, max 3h). |
+| `miningDetails` | 0/1 | Opt in to the read-only Modern job and locally verified share snapshot. |
 
 ```json
 {
@@ -232,6 +233,33 @@ The `history` object is only present when `ts` query parameter is provided. It c
 `stratum.pools[]` always contains both pool configs in config order: index 0 = primary, index 1 = fallback (failover mode) or secondary (dual pool mode). `active` marks the pool that is currently mining — in failover mode exactly one entry is active (also reflected by `usingFallback`), in dual pool mode both are. In failover mode the session stats (`accepted`, `rejected`, `bestDiff`, `poolDifficulty`, `networkDifficulty`) are shared between both pools and reported on the active entry only.
 
 `lastBlock` is the last found block (`null` if none): `height` (0 if the coinbase was not decoded), `time` (Unix seconds, 0 without a synced clock), `pool`, `difficulty` and `seen`. `seen` becomes `true` when the block's banner was closed in any browser (see below) or a key was pressed on the display's found-block image; a new block sets it back to `false`.
+
+When requested with `miningDetails=1`, the existing response also contains
+`miningDetails: { jobs: [], shares: [] }`. No additional endpoint or polling
+interval is required. Other themes and clients do not request the extra data.
+
+* Each job is indexed by `pool` (0 or 1) and contains the most recent usable
+  work from that pool: `previousBlockHash` in conventional display byte
+  order, optional `merkleDepth`, and, when the coinbase can be safely decoded,
+  `blockHeight`, `scriptSig`, `totalSatoshis`, `userSatoshis` (only for a
+  recognised wallet address), `outputCount`, and up to eight `outputs`.
+  Outputs contain `satoshis`, `isUser`, `opReturn`, the script prefix
+  (`script`, `scriptTruncated`), and an `address` when the configured wallet
+  establishes a supported address encoding. Amounts are the proposed
+  coinbase outputs, not a balance, actual payout or accepted block.
+  Merkle depth only establishes an upper bound on the transaction count
+  (including the coinbase); standard SV2 does not provide the coinbase or path.
+* Each share contains `pool`, the last locally verified `hash` (64 hex
+  characters), its `difficulty`, `verified` (non-duplicate local-ASIC results
+  satisfying the existing ASIC threshold since boot for this pool), and
+  `ageSeconds`. The SHA-256 digest is reused from the existing result task.
+  These are not the pool's accepted-share counters.
+* Disconnected, inactive, verification-blocked and paused pools supply no
+  current rows. If the job lock is busy or data is unavailable, the UI waits
+  for a later poll. Template copies are bounded to 8192 bytes and the
+  coinbase must decode completely; no placeholder values are invented.
+  This telemetry does not alter ASIC, voltage, PLL, job scheduling or
+  coinbase verification behaviour.
 
 #### `POST /api/v2/dashboard/last-block/seen`
 

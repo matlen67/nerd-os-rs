@@ -1,0 +1,291 @@
+//! Read-only mining dashboard data. No changes to the job, pool or ASIC
+//! control paths; a bounded copy of the current template is decoded by HTTP.
+
+use std::{ops::Range, sync::Mutex};
+
+use crate::pool::coinbase::{address_to_script_pubkey, dashboard_recipient};
+use crate::util::cutil::{hex2bin, now_us};
+
+const MAX_TEMPLATE: usize = 8192;
+const MAX_OUTPUTS: usize = 8;
+const MAX_SCRIPT_PREFIX: usize = 34;
+const MAX_MONEY: u64 = 21_000_000 * 100_000_000;
+
+#[derive(Clone, Debug)]
+pub(crate) struct Template {
+    bytes: Vec<u8>,
+    extranonce: Range<usize>,
+}
+
+impl Template {
+    /// Build the same split coinbase as the mining job, with a zero
+    /// extranonce2. Only outputs independent of the extranonces are shown.
+    pub(crate) fn new(parts: [&[u8]; 3], en2: usize, hex: bool) -> Option<Self> {
+        let [prefix, en1, suffix] = parts;
+        if en2 > 32 || parts.iter().any(|part| part.len() > MAX_TEMPLATE * 2) { return None; }
+        let len = |part: &[u8]| {
+            if hex {
+                (part.len() % 2 == 0 && part.iter().all(u8::is_ascii_hexdigit))
+                    .then_some(part.len() / 2)
+            } else {
+                Some(part.len())
+            }
+        };
+        let start = len(prefix)?;
+        let end = start.checked_add(len(en1)?)?.checked_add(en2)?;
+        let total = end.checked_add(len(suffix)?)?;
+        if total > MAX_TEMPLATE { return None; }
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(total).ok()?;
+        let append = |part: &[u8], bytes: &mut Vec<u8>| {
+            if hex {
+                let start = bytes.len();
+                bytes.resize(start + part.len() / 2, 0);
+                hex2bin(part, &mut bytes[start..]);
+            } else {
+                bytes.extend_from_slice(part);
+            }
+        };
+        append(prefix, &mut bytes);
+        append(en1, &mut bytes);
+        bytes.resize(end, 0);
+        append(suffix, &mut bytes);
+        Some(Self { bytes, extranonce: start..end })
+    }
+
+    pub(crate) fn decode(&self, user: &[u8]) -> Option<Coinbase> {
+        decode(&self.bytes, self.extranonce.clone(), user)
+    }
+}
+
+/// Read-only snapshot of a pool's most recent usable work, not a promise that
+/// a particular ASIC is working on it at this instant.
+#[derive(Clone, Debug)]
+pub(crate) struct Work {
+    pub previous_hash: [u8; 32], // conventional explorer byte order
+    pub merkle_depth: Option<usize>,
+    pub template: Option<Template>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Output {
+    pub value: u64,
+    pub is_user: bool,
+    pub op_return: bool,
+    pub recipient: Option<String>,
+    pub script_prefix: Vec<u8>,
+    pub script_truncated: bool,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct Coinbase {
+    pub height: Option<u32>,
+    pub tag: String,
+    pub total: u64,
+    pub user_total: Option<u64>,
+    pub count: usize,
+    pub outputs: Vec<Output>,
+}
+
+// Strict, bounded decoder for the dashboard only. The existing verification
+// decoder and all of its decisions remain unchanged.
+struct Reader<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> Reader<'a> {
+    fn take(&mut self, n: usize) -> Option<&'a [u8]> {
+        let end = self.pos.checked_add(n)?;
+        let value = self.bytes.get(self.pos..end)?;
+        self.pos = end;
+        Some(value)
+    }
+
+    fn number(&mut self, n: usize) -> Option<u64> {
+        let mut bytes = [0; 8];
+        bytes.get_mut(..n)?.copy_from_slice(self.take(n)?);
+        Some(u64::from_le_bytes(bytes))
+    }
+
+    fn compact(&mut self) -> Option<usize> {
+        let first = self.number(1)?;
+        let value = match first {
+            253 => { let n = self.number(2)?; if n < 253 { return None; } n },
+            254 => { let n = self.number(4)?; if n < 65_536 { return None; } n },
+            255 => { let n = self.number(8)?; if n < 4_294_967_296 { return None; } n },
+            _ => first,
+        };
+        usize::try_from(value).ok()
+    }
+}
+
+fn decode(bytes: &[u8], extranonce: Range<usize>, user: &[u8]) -> Option<Coinbase> {
+    let mut r = Reader { bytes, pos: 0 };
+    r.take(4)?; // version
+    let witness = bytes.get(4..6) == Some(&[0, 1][..]);
+    if witness { r.take(2)?; }
+    if r.compact()? != 1 || r.take(32)?.iter().any(|&b| b != 0)
+        || r.number(4)? != u32::MAX as u64 {
+        return None; // must be a coinbase input
+    }
+    let script_len = r.compact()?;
+    if !(2..=100).contains(&script_len) { return None; }
+    let script_start = r.pos;
+    let script = r.take(script_len)?;
+    if extranonce.start < script_start || extranonce.end > r.pos || extranonce.start > extranonce.end {
+        return None; // do not interpret dynamic extranonces as output data
+    }
+    let height_len = *script.first()? as usize;
+    let height = ((1..=4).contains(&height_len)
+        && script_start + 1 + height_len <= extranonce.start)
+        .then(|| {
+        let h = script.get(1..=height_len)?;
+        if *h.last()? & 0x80 != 0 { return None; }
+        let mut b = [0; 4];
+        b[..height_len].copy_from_slice(h);
+        let height = u32::from_le_bytes(b);
+        (height > 0).then_some(height)
+    }).flatten();
+    let mut tag = String::new();
+    if height.is_some() {
+        let start = 1 + height_len;
+        for (i, &b) in script.iter().enumerate().skip(start) {
+            if !extranonce.contains(&(script_start + i)) {
+                tag.push(if (32..=126).contains(&b) { b as char } else { '.' });
+            }
+        }
+        tag = tag.trim_matches(|c: char| c == '.' || c.is_whitespace()).to_owned();
+    }
+
+    r.take(4)?; // sequence
+    let count = r.compact()?;
+    if count == 0 || count > bytes.len() / 9 { return None; }
+    let user_script = address_to_script_pubkey(user);
+    let mut total = 0u64;
+    let mut user_total = 0u64;
+    let mut outputs = Vec::new();
+    outputs.try_reserve_exact(count.min(MAX_OUTPUTS)).ok()?;
+    for _ in 0..count {
+        let value = r.number(8)?;
+        total = total.checked_add(value)?;
+        if total > MAX_MONEY { return None; }
+        let script_len = r.compact()?;
+        let script = r.take(script_len)?;
+        let is_user = user_script.as_deref() == Some(script);
+        if is_user { user_total = user_total.checked_add(value)?; }
+        if outputs.len() < MAX_OUTPUTS {
+            let prefix = &script[..script.len().min(MAX_SCRIPT_PREFIX)];
+            outputs.push(Output {
+                value,
+                is_user,
+                op_return: script.first() == Some(&0x6a),
+                recipient: if is_user || script.first() == Some(&0x6a) { None } else { dashboard_recipient(script, user) },
+                script_prefix: prefix.to_vec(),
+                script_truncated: prefix.len() != script.len(),
+            });
+        }
+    }
+    if witness {
+        let items = r.compact()?;
+        if items > bytes.len() { return None; }
+        for _ in 0..items {
+            let len = r.compact()?;
+            r.take(len)?;
+        }
+    }
+    r.take(4)?; // locktime
+    if r.pos != bytes.len() { return None; }
+    Some(Coinbase {
+        height, tag, total, user_total: user_script.map(|_| user_total), count, outputs,
+    })
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Share {
+    pub hash: [u8; 32], // conventional explorer byte order
+    pub difficulty: f64,
+    pub verified: u64,
+    pub timestamp_us: i64,
+}
+
+static SHARES: Mutex<[Option<Share>; 2]> = Mutex::new([None, None]);
+
+/// Records only non-duplicate local-ASIC results satisfying the existing
+/// firmware threshold. The pool's accepted/rejected counters are independent.
+pub(crate) fn record_share(pool: i32, hash: [u8; 32], difficulty: f64) {
+    if !difficulty.is_finite() || difficulty <= 0.0 { return; }
+    let mut shares = SHARES.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(slot) = usize::try_from(pool).ok().and_then(|p| shares.get_mut(p)) else { return; };
+    let verified = slot.map_or(1, |s| s.verified.saturating_add(1));
+    *slot = Some(Share { hash, difficulty, verified, timestamp_us: now_us() });
+}
+
+pub(crate) fn shares() -> [Option<Share>; 2] {
+    *SHARES.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::util::cutil::to_hex;
+
+    fn tx() -> (Vec<u8>, Range<usize>) {
+        let mut tx = vec![1, 0, 0, 0, 1];
+        tx.extend([0; 32]);
+        tx.extend([255; 4]);
+        tx.extend([6, 3, 0x40, 0x42, 0x0f, 0xaa, 0xbb]); // height 1,000,000
+        let en = (tx.len() - 2)..tx.len();
+        tx.extend([255; 4]);
+        tx.push(2);
+        tx.extend(310_000_000u64.to_le_bytes());
+        tx.extend([1, 0x51]);
+        tx.extend(0u64.to_le_bytes());
+        tx.extend([1, 0x6a]);
+        tx.extend([0; 4]);
+        (tx, en)
+    }
+
+    #[test]
+    fn splits_and_decodes_actual_outputs() {
+        let (tx, en) = tx();
+        let prefix = to_hex(&tx[..en.start]);
+        let suffix = to_hex(&tx[en.end..]);
+        let t = Template::new([prefix.as_bytes(), b"aa", suffix.as_bytes()], 1, true).unwrap();
+        let cb = t.decode(b"pool-account").unwrap();
+        assert_eq!(cb.height, Some(1_000_000));
+        assert_eq!(cb.total, 310_000_000);
+        assert_eq!(cb.user_total, None); // not a recognised wallet address
+        assert_eq!(cb.count, 2);
+        assert!(cb.outputs[1].op_return);
+    }
+
+    #[test]
+    fn sums_only_outputs_matching_the_wallet() {
+        let user = b"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
+        let script = address_to_script_pubkey(user).unwrap();
+        let (mut tx, en) = tx();
+        tx.truncate(en.end + 4 + 1); // through output count
+        tx.extend(310_000_000u64.to_le_bytes());
+        tx.push(script.len() as u8);
+        tx.extend(&script);
+        tx.extend(2_000_000u64.to_le_bytes());
+        tx.extend([1, 0x51]);
+        tx.extend([0; 4]);
+        let cb = decode(&tx, en, user).unwrap();
+        assert_eq!(cb.total, 312_000_000);
+        assert_eq!(cb.user_total, Some(310_000_000));
+        assert!(cb.outputs[0].is_user);
+        assert!(!cb.outputs[1].is_user);
+    }
+
+    #[test]
+    fn rejects_truncated_or_dynamic_outputs() {
+        let (mut tx, en) = tx();
+        assert!(decode(&tx, (tx.len() - 8)..(tx.len() - 4), b"").is_none());
+        tx.pop();
+        assert!(decode(&tx, en, b"").is_none());
+        assert!(Template::new([b"zz", b"", b""], 0, true).is_none());
+        assert!(Template::new([&[0; 8193], b"", b""], 0, false).is_none());
+    }
+}

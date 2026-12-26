@@ -517,6 +517,51 @@ fn with_pool<T>(pool: c_int, f: impl FnOnce(&mut PoolWork) -> T) -> Option<T> {
     Some(f(&mut w[i]))
 }
 
+/// The latest available pool job for display only. Do not wait for the job
+/// builder if it holds the lock; a later dashboard poll can try again.
+pub(crate) fn dashboard_work(pool: usize) -> Option<super::dashboard::Work> {
+    use super::{dashboard::{Template, Work}, reversed, swap_words};
+    let work = WORK.try_lock().ok()?;
+    let w = work.get(pool)?;
+    match w.active {
+        Active::V1 if w.v1.is_valid() => {
+            let v = &w.v1;
+            if !crate::pool::stratum_v1::EXTRANONCE2_LEN.contains(&v.extranonce2_len) {
+                return None;
+            }
+            let en2 = usize::try_from(v.extranonce2_len).ok()?;
+            Some(Work {
+                previous_hash: reversed(&swap_words(&v.prev_block_hash)),
+                merkle_depth: Some(v.merkle_branches.len()),
+                template: Template::new(
+                    [v.coinbase_1.as_deref()?, v.extranonce.as_deref()?, v.coinbase_2.as_deref()?],
+                    en2, true,
+                ),
+            })
+        }
+        Active::Standard => {
+            let v = w.standard.as_ref().filter(|v| v.ntime != 0)?;
+            Some(Work {
+                previous_hash: reversed(&v.prev_hash),
+                merkle_depth: None, // standard SV2 supplies no coinbase or path
+                template: None,
+            })
+        }
+        Active::Extended => {
+            let v = w.extended.as_ref().filter(|v| v.ntime != 0)?;
+            Some(Work {
+                previous_hash: reversed(&v.prev_hash),
+                merkle_depth: Some(v.merkle_path.len()),
+                template: Template::new(
+                    [&v.coinbase_prefix, &v.extranonce_prefix, &v.coinbase_suffix],
+                    v.extranonce_size as usize, false,
+                ),
+            })
+        }
+        _ => None,
+    }
+}
+
 fn pool_str(pool: c_int) -> &'static str {
     if pool != 0 {
         "Sec"
@@ -785,6 +830,24 @@ mod tests {
             ntime: 0x66f0_0000,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn dashboard_work_is_read_only_and_uses_explorer_hash_order() {
+        let _s = serial();
+        let mut n = notify(b"job", b"0100", b"ffff");
+        n.prev_block_hash = core::array::from_fn(|i| i as u8);
+        n.merkle_branches = vec![[1; 32]; 11];
+        v1_notify(0, &n, false);
+        assert!(dashboard_work(0).is_none());
+        v1_set_extranonce(0, Some(b"aabbccdd"), 4);
+        let work = dashboard_work(0).unwrap();
+        let expected = super::super::reversed(&super::super::swap_words(&n.prev_block_hash));
+        assert_eq!(work.previous_hash, expected);
+        assert_eq!(work.merkle_depth, Some(11));
+        assert!(dashboard_work(1).is_none());
+        invalidate(0);
+        assert!(dashboard_work(0).is_none());
     }
 
     #[test]

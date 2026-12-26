@@ -6,6 +6,7 @@
 //! against its outputs by `tests/mining.rs`.
 
 pub mod asic;
+pub(crate) mod dashboard;
 pub mod hashrate;
 pub mod history;
 pub mod jobs;
@@ -119,6 +120,19 @@ pub fn nonce_difficulty(
     nbits: u32,
     nonce: u32,
 ) -> f64 {
+    nonce_hash_and_difficulty(version, prev_block_hash, merkle_root, ntime, nbits, nonce).1
+}
+
+/// Same hash and difficulty computation as nonce_difficulty, returning the
+/// already calculated digest for the live dashboard (no additional SHA work).
+pub(crate) fn nonce_hash_and_difficulty(
+    version: u32,
+    prev_block_hash: &[u8; 32],
+    merkle_root: &[u8; 32],
+    ntime: u32,
+    nbits: u32,
+    nonce: u32,
+) -> ([u8; 32], f64) {
     let mut header = [0u8; 80];
     header[0..4].copy_from_slice(&version.to_le_bytes());
     header[4..36].copy_from_slice(prev_block_hash);
@@ -126,7 +140,8 @@ pub fn nonce_difficulty(
     header[68..72].copy_from_slice(&ntime.to_le_bytes());
     header[72..76].copy_from_slice(&nbits.to_le_bytes());
     header[76..80].copy_from_slice(&nonce.to_le_bytes());
-    TRUEDIFFONE / le256_to_f64(&sha256d(&header))
+    let hash = sha256d(&header);
+    (hash, TRUEDIFFONE / le256_to_f64(&hash))
 }
 
 #[cfg(test)]
@@ -155,7 +170,7 @@ mod tests {
 
         // Header hash 000000000019d668...: difficulty about 2536 (truediffone / hash)
         let hashes = JobHashes::new(root, &[0; 32]);
-        let d = nonce_difficulty(
+        let (hash, d) = nonce_hash_and_difficulty(
             1,
             &hashes.prev_block_hash,
             &hashes.merkle_root,
@@ -164,6 +179,10 @@ mod tests {
             0x7c2bac1d,
         );
         assert!((2500.0..2600.0).contains(&d), "{d}");
+        assert_eq!(
+            reversed(&hash),
+            unhex::<32>("000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f")
+        );
     }
 
     #[test]

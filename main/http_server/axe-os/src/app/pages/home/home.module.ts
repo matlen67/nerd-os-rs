@@ -5,6 +5,7 @@ import { HomeComponent } from './home.component';
 import { HomeGaiaComponent } from './home-gaia.component';
 import { HomeShellComponent } from './home-shell.component';
 import { ModernAsicAnalysisComponent } from './modern-asic-analysis.component';
+import { ModernMiningDetailsComponent } from './modern-mining-details.component';
 import { NbCardModule, NbTooltipModule, NbBadgeModule, NbAlertModule, NbButtonModule, NbThemeModule, NbIconModule, NbCheckboxModule } from '@nebular/theme';
 import { SystemService } from '../../services/system.service';
 import { GaugeModule } from '../../components/gauge/gauge.module';
@@ -21,6 +22,7 @@ import { AsicTempBarsModule } from 'src/app/components/asic-temp-bars/asic-temp-
   imports: [
     CommonModule,
     ModernAsicAnalysisComponent,
+    ModernMiningDetailsComponent,
     RouterModule,
     NbCardModule,
     NbButtonModule,

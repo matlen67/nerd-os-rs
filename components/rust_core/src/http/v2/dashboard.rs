@@ -1,14 +1,14 @@
 //! `GET /api/v2/dashboard` (port of `v2/handler_v2_dashboard.cpp`): the
 //! handler and its document.
 
-use core::ffi::c_int;
+use core::ffi::{c_int, CStr};
 use std::ffi::CString;
 
 use crate::config::cfg;
 use crate::http::json::{cstr, float, floats, history, int, manager_info, ManagerInfo, Obj};
 use crate::http::reply::{send_doc, set_json};
 use crate::http::sources::{
-    board, coinbase_info, history_query, now_ms, pool_manager_info, small_core_count, stats,
+    board, coinbase_info, now_ms, pool_manager_info, small_core_count, stats,
     uptime_seconds,
 };
 use crate::idf::httpd::Request;
@@ -106,6 +106,7 @@ pub struct Dashboard {
     pub history_limit: u32,
     pub now_ms: u64,
     pub last_block: Option<LastBlock>,
+    pub mining_details: Option<Json>,
 }
 
 /// `GET /api/v2/dashboard`
@@ -255,6 +256,10 @@ pub fn dashboard(s: &Dashboard) -> Json {
         }
     }
 
+    if let Some(details) = &s.mining_details {
+        d.set("miningDetails", details.clone());
+    }
+
     if !s.shutdown && s.history_requested {
         let end = s.history_start.wrapping_add(s.history_span_ms);
         d.obj(
@@ -275,7 +280,10 @@ pub fn dashboard(s: &Dashboard) -> Json {
 #[allow(clippy::field_reassign_with_default)]
 pub(crate) fn get(req: &mut Request) -> EspErr {
     set_json(req);
-    let q = history_query(req, true);
+    let query = req.query(128);
+    let query = query.as_deref().map(CStr::to_bytes);
+    let q = crate::http::query::history_query(query, true);
+    let want_mining_details = query.and_then(|q| crate::http::query::query_value(q, b"miningDetails", 2)) == Some(&b"1"[..]);
     let b = board();
     let st = stats();
     let urls = [cfg::stratum_url(0), cfg::stratum_url(1)];
@@ -373,8 +381,79 @@ pub(crate) fn get(req: &mut Request) -> EspErr {
     d.history_limit = q.limit;
     d.now_ms = now_ms();
     d.last_block = last_block();
+    if want_mining_details {
+        d.mining_details = Some(mining_details(&d));
+    }
 
     send_doc(req, dashboard(&d))
+}
+
+/// Optional display data, read from the same existing dashboard request.
+fn mining_details(d: &Dashboard) -> Json {
+    use crate::mining::{dashboard, jobs, pause};
+    use crate::pool::coinbase_verify::user_address;
+    use crate::util::cutil::{now_us, to_hex};
+
+    let mut work_rows = Vec::new();
+    let mut share_rows = Vec::new();
+    if !d.shutdown && d.mining_state == pause::State::Running {
+        let shares = dashboard::shares();
+        for (pool, share) in shares.iter().enumerate() {
+            let info = &d.manager.pools[pool];
+            if !(d.manager.dual || d.manager.selected == pool as c_int)
+                || !info.connected
+                || info.verify_blocked.as_ref().is_some_and(|s| !s.to_bytes().is_empty())
+            {
+                continue;
+            }
+
+            if let Some(work) = jobs::dashboard_work(pool) {
+                let mut row = Obj::new();
+                row.uint("pool", pool as u64)
+                    .set("previousBlockHash", Json::Str(to_hex(&work.previous_hash).into_bytes()));
+                if let Some(depth) = work.merkle_depth {
+                    row.uint("merkleDepth", depth as u64);
+                }
+                let user = d.pool_user[pool].as_deref().map_or(&[][..], |v| user_address(v.to_bytes()));
+                if let Some(cb) = work.template.as_ref().and_then(|t| t.decode(user)) {
+                    if let Some(height) = cb.height {
+                        row.uint("blockHeight", height as u64);
+                    }
+                    row.set("scriptSig", Json::Str(cb.tag.into_bytes()))
+                        .uint("totalSatoshis", cb.total)
+                        .uint("outputCount", cb.count as u64);
+                    if let Some(amount) = cb.user_total {
+                        row.uint("userSatoshis", amount);
+                    }
+                    row.arr("outputs", cb.outputs.iter().map(|output| {
+                        let mut out = Obj::new();
+                        out.uint("satoshis", output.value)
+                            .bool("isUser", output.is_user)
+                            .bool("opReturn", output.op_return)
+                            .set("script", Json::Str(to_hex(&output.script_prefix).into_bytes()))
+                            .bool("scriptTruncated", output.script_truncated);
+                        if let Some(recipient) = &output.recipient {
+                            out.set("address", Json::Str(recipient.as_bytes().to_vec()));
+                        }
+                        out.into()
+                    }).collect());
+                }
+                work_rows.push(row.into());
+            }
+            if let Some(share) = share {
+                let mut row = Obj::new();
+                row.uint("pool", pool as u64)
+                    .set("hash", Json::Str(to_hex(&share.hash).into_bytes()))
+                    .double("difficulty", share.difficulty)
+                    .uint("verified", share.verified)
+                    .uint("ageSeconds", (now_us().saturating_sub(share.timestamp_us).max(0) / 1_000_000) as u64);
+                share_rows.push(row.into());
+            }
+        }
+    }
+    let mut details = Obj::new();
+    details.arr("jobs", work_rows).arr("shares", share_rows);
+    details.into()
 }
 
 /// The last found block from the config; None if there is none.

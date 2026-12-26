@@ -203,13 +203,14 @@ export class SystemService {
   }
 
   // Home dashboard v2: fetches /api/v2/dashboard and returns IDashboardV2 directly.
-  public getDashboardV2WithSpan(ts = 0, limit = 0, spanMs = 0): Observable<IDashboardV2> {
+  public getDashboardV2WithSpan(ts = 0, limit = 0, spanMs = 0, miningDetails = false): Observable<IDashboardV2> {
     let params = new HttpParams();
     if (ts > 0) {
       params = params.set('ts', ts).set('cur', Date.now());
       if (limit > 0) params = params.set('limit', limit);
       if (spanMs > 0) params = params.set('historySpan', spanMs);
     }
+    if (miningDetails) params = params.set('miningDetails', '1');
     return this.httpClient.get<IDashboardV2>('/api/v2/dashboard', { params });
   }
 

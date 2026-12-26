@@ -145,6 +145,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   protected get vregChartColor(): string { return HOME_CFG.colors.vregTemp; }
   protected get fillTemperatureAreas(): boolean { return true; }
   protected get preserveCoreVoltagePrecision(): boolean { return false; }
+  protected get requestMiningDetails(): boolean { return false; }
 
   // CSS vars for meter bars (kept in sync with HOME_CFG)
   @HostBinding('style.--bar-fill') barFill: string = this.hashrateColor;
@@ -785,7 +786,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
       chunkSize: this.chunkSizeDrainer,
       historyWindowMs: HOME_CFG.xAxis.maxWindowMs,
       fetchInfo: (startTimestampMs, chunkSize) =>
-        this.systemService.getDashboardV2WithSpan(startTimestampMs, chunkSize, HOME_CFG.xAxis.maxWindowMs),
+        this.systemService.getDashboardV2WithSpan(startTimestampMs, chunkSize, HOME_CFG.xAxis.maxWindowMs, this.requestMiningDetails),
       defaultInfo: () => SystemService.defaultDashboardV2(),
       getStoredLastTimestampMs: () => this.getStoredTimestamp(),
       getForceStartTimestampMs: () => {
