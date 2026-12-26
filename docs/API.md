@@ -245,10 +245,16 @@ interval is required. Other themes and clients do not request the extra data.
   recognised wallet address), `outputCount`, and up to eight `outputs`.
   Outputs contain `satoshis`, `isUser`, `opReturn`, the script prefix
   (`script`, `scriptTruncated`), and an `address` when the configured wallet
-  establishes a supported address encoding. Amounts are the proposed
-  coinbase outputs, not a balance, actual payout or accepted block.
-  Merkle depth only establishes an upper bound on the transaction count
-  (including the coinbase); standard SV2 does not provide the coinbase or path.
+  establishes a supported address encoding. Exact direct-push P2PK outputs
+  also contain their full `publicKey`; Modern displays it or an explorer-style
+  CashAddr representation when the configured wallet has a valid explicit
+  `devault:` or `bitcoincash:` prefix. This is display-only and does not change
+  payout matching. Unknown networks are not inferred from pool names.
+  `scriptSig` is best-effort readable text, with binary and extranonce data
+  excluded. Amounts are the proposed coinbase outputs, not a balance, actual
+  payout or accepted block. Merkle depth zero means exactly one transaction
+  (coinbase); at greater depths the UI displays an upper bound including the
+  coinbase. Standard SV2 does not provide the coinbase or path.
 * Each share contains `pool`, the last locally verified `hash` (64 hex
   characters), its `difficulty`, `verified` (non-duplicate local-ASIC results
   satisfying the existing ASIC threshold since boot for this pool), and

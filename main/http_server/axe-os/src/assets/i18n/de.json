@@ -38,6 +38,7 @@
     "MINING_REWARD": "Blockbelohnung",
     "MINING_COINS": "Coins",
     "MINING_TRANSACTIONS": "Transaktionen (Obergrenze)",
+    "MINING_TRANSACTIONS_EXACT": "Transaktionen",
     "MINING_MERKLE_DEPTH": "Merkle-Tiefe",
     "MINING_PREVIOUS_BLOCK": "Vorheriger Block",
     "MINING_PAYOUT": "An deine Adresse",

@@ -1,4 +1,4 @@
-import { miningPoolViews } from './mining-details';
+import { miningPoolViews, p2pkCashAddress } from './mining-details';
 import type { IDashboardV2 } from '../../../models/IDashboardV2';
 
 describe('Modern mining details', () => {
@@ -25,9 +25,11 @@ describe('Modern mining details', () => {
     expect(pools.length).toBe(2);
     expect(pools[0].address).toBe('address');
     expect(pools[0].txUpper).toBe(2048);
+    expect(pools[0].txExact).toBeFalse();
     expect(pools[0].payoutPct).toBe(98);
     expect(pools[0].share).toBeUndefined();
     expect(pools[1].txUpper).toBe(1);
+    expect(pools[1].txExact).toBeTrue();
     expect(pools[1].payoutPct).toBe(0);
     expect(pools[1].zeros.length).toBe(8);
     expect(pools[1].hashRest).toBe('a'.repeat(56));
@@ -53,6 +55,36 @@ describe('Modern mining details', () => {
     expect(pools[0].job?.blockHeight).toBe(789);
     expect(pools[0].share).toBeUndefined();
     expect(pools[0].txUpper).toBeUndefined();
+    expect(pools[0].txExact).toBeFalse();
     expect(pools[0].payoutPct).toBeUndefined();
+  });
+
+  const dvtPubKey = '02114e157d511bb0352de6a9406024b6ae06a9a008c462024cc92297cef3f2cd03';
+  const dvtAddress = 'devault:qq33l33kpe6e9teyydq49krln9az5xlhsc2t35s2t6';
+
+  it('derives the exact explorer CashAddr from the DVT public key only with a valid explicit prefix', () => {
+    expect(p2pkCashAddress(dvtPubKey, dvtAddress)).toBe(dvtAddress);
+    expect(p2pkCashAddress(dvtPubKey, dvtAddress.toUpperCase())).toBe(dvtAddress);
+    expect(p2pkCashAddress(dvtPubKey, 'pool-account')).toBeUndefined();
+    expect(p2pkCashAddress(dvtPubKey, dvtAddress.slice(0, -1) + 'q')).toBeUndefined();
+    expect(p2pkCashAddress(dvtPubKey, dvtAddress.slice(8))).toBeUndefined();
+    expect(p2pkCashAddress('02abcd', dvtAddress)).toBeUndefined();
+  });
+
+  it('preserves the full P2PK key with an unknown network and does not change payout matching', () => {
+    const d = info();
+    d.miningDetails.jobs[0].outputs = [{
+      satoshis: 5300000000, isUser: false, opReturn: false,
+      publicKey: dvtPubKey, script: '21' + dvtPubKey, scriptTruncated: true,
+    }];
+    d.stratum.pools[0].user = 'mining-dutch-account.worker';
+    let output = miningPoolViews(d)[0].outputs[0];
+    expect(output.publicKey).toBe(dvtPubKey);
+    expect(output.p2pkAddress).toBeUndefined();
+    expect(output.isUser).toBeFalse();
+    d.stratum.pools[0].user = dvtAddress + '.worker';
+    output = miningPoolViews(d)[0].outputs[0];
+    expect(output.p2pkAddress).toBe(dvtAddress);
+    expect(output.isUser).toBeFalse();
   });
 });

@@ -432,6 +432,9 @@ fn mining_details(d: &Dashboard) -> Json {
                             .bool("opReturn", output.op_return)
                             .set("script", Json::Str(to_hex(&output.script_prefix).into_bytes()))
                             .bool("scriptTruncated", output.script_truncated);
+                        if let Some(key) = &output.public_key {
+                            out.set("publicKey", Json::Str(to_hex(key).into_bytes()));
+                        }
                         if let Some(recipient) = &output.recipient {
                             out.set("address", Json::Str(recipient.as_bytes().to_vec()));
                         }

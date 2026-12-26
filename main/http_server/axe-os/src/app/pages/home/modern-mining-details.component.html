@@ -12,8 +12,8 @@
         <strong>{{ j.totalSatoshis !== undefined ? (j.totalSatoshis / 100000000 | number:'1.8-8') : '—' }}<small *ngIf="j.totalSatoshis !== undefined"> {{ 'HOME.MINING_COINS' | translate }}</small></strong>
       </div>
       <div class="metric">
-        <span>{{ 'HOME.MINING_TRANSACTIONS' | translate }}</span>
-        <strong>{{ p.txUpper === undefined ? '—' : '≤ ' + (p.txUpper | number:'1.0-0') }}<small *ngIf="p.txUpper !== undefined"> ({{ 'HOME.MINING_MERKLE_DEPTH' | translate }} {{ j.merkleDepth }})</small></strong>
+        <span>{{ (p.txExact ? 'HOME.MINING_TRANSACTIONS_EXACT' : 'HOME.MINING_TRANSACTIONS') | translate }}</span>
+        <strong>{{ p.txUpper === undefined ? '—' : (p.txExact ? '' : '≤ ') + (p.txUpper | number:'1.0-0') }}<small *ngIf="p.txUpper !== undefined"> ({{ 'HOME.MINING_MERKLE_DEPTH' | translate }} {{ j.merkleDepth }})</small></strong>
       </div>
       <div class="metric">
         <span>{{ 'HOME.MINING_PREVIOUS_BLOCK' | translate }}</span>
@@ -26,14 +26,19 @@
           <small *ngIf="p.payoutPct !== undefined"> {{ 'HOME.MINING_COINS' | translate }} ({{ p.payoutPct | number:'1.1-1' }}%)</small>
         </strong>
       </div>
-      <div class="output-list" *ngIf="j.outputs?.length">
-        <div class="output" *ngFor="let output of j.outputs">
-          <span class="output-label" [class.matched]="output.isUser" [title]="output.isUser ? p.address : (output.address || output.script)">
+      <div class="output-list" *ngIf="p.outputs.length">
+        <div class="output" *ngFor="let output of p.outputs">
+          <span class="output-label" [class.matched]="output.isUser" [title]="output.isUser ? p.address : (output.p2pkAddress || output.publicKey || output.address || output.script)">
             <ng-container *ngIf="output.isUser; else otherOutput">{{ 'HOME.MINING_YOU' | translate }} · {{ p.address }}</ng-container>
             <ng-template #otherOutput>
               <ng-container *ngIf="output.opReturn; else script">OP_RETURN</ng-container>
               <ng-template #script>
-                <ng-container *ngIf="output.address; else rawScript">{{ output.address }}</ng-container>
+                <ng-container *ngIf="output.publicKey; else regularAddress">
+                  <span class="script-label">P2PK · </span><code>{{ output.p2pkAddress || output.publicKey }}</code>
+                </ng-container>
+                <ng-template #regularAddress>
+                  <ng-container *ngIf="output.address; else rawScript">{{ output.address }}</ng-container>
+                </ng-template>
                 <ng-template #rawScript><span class="script-label">{{ 'HOME.MINING_SCRIPT' | translate }} · </span><code>{{ output.script }}{{ output.scriptTruncated ? '…' : '' }}</code></ng-template>
               </ng-template>
             </ng-template>

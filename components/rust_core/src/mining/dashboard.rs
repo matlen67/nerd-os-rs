@@ -73,6 +73,7 @@ pub(crate) struct Output {
     pub is_user: bool,
     pub op_return: bool,
     pub recipient: Option<String>,
+    pub public_key: Option<Vec<u8>>, // exact canonical P2PK output, not a P2PKH script
     pub script_prefix: Vec<u8>,
     pub script_truncated: bool,
 }
@@ -120,6 +121,35 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// A miner tag is best-effort text, not a protocol field: select the longest
+/// meaningful contiguous printable run, never joining across binary data or
+/// dynamic extranonces. Ignore tiny random fragments.
+fn readable_tag(script: &[u8], start: usize, extranonce: Range<usize>) -> String {
+    let mut best = "";
+    let mut run_start = start;
+    for i in start..=script.len() {
+        if i < script.len() && !extranonce.contains(&i) && (32..=126).contains(&script[i]) {
+            continue;
+        }
+        let run = core::str::from_utf8(&script[run_start..i]).unwrap_or("").trim();
+        if run.len() >= 4 && run.bytes().any(|b| b.is_ascii_alphabetic()) && run.len() > best.len() {
+            best = run;
+        }
+        run_start = i + 1;
+    }
+    best.to_owned()
+}
+
+/// Recognize only exact direct-push P2PK scripts (compressed/uncompressed).
+/// Keep the key rather than guessing a network address from a pool job.
+fn p2pk_public_key(script: &[u8]) -> Option<&[u8]> {
+    match script {
+        [0x21, key @ .., 0xac] if key.len() == 33 && matches!(key[0], 0x02 | 0x03) => Some(key),
+        [0x41, key @ .., 0xac] if key.len() == 65 && key[0] == 0x04 => Some(key),
+        _ => None,
+    }
+}
+
 fn decode(bytes: &[u8], extranonce: Range<usize>, user: &[u8]) -> Option<Coinbase> {
     let mut r = Reader { bytes, pos: 0 };
     r.take(4)?; // version
@@ -147,16 +177,11 @@ fn decode(bytes: &[u8], extranonce: Range<usize>, user: &[u8]) -> Option<Coinbas
         let height = u32::from_le_bytes(b);
         (height > 0).then_some(height)
     }).flatten();
-    let mut tag = String::new();
-    if height.is_some() {
-        let start = 1 + height_len;
-        for (i, &b) in script.iter().enumerate().skip(start) {
-            if !extranonce.contains(&(script_start + i)) {
-                tag.push(if (32..=126).contains(&b) { b as char } else { '.' });
-            }
-        }
-        tag = tag.trim_matches(|c: char| c == '.' || c.is_whitespace()).to_owned();
-    }
+    let tag = if height.is_some() {
+        readable_tag(script, 1 + height_len, extranonce.start - script_start..extranonce.end - script_start)
+    } else {
+        String::new()
+    };
 
     r.take(4)?; // sequence
     let count = r.compact()?;
@@ -181,6 +206,7 @@ fn decode(bytes: &[u8], extranonce: Range<usize>, user: &[u8]) -> Option<Coinbas
                 is_user,
                 op_return: script.first() == Some(&0x6a),
                 recipient: if is_user || script.first() == Some(&0x6a) { None } else { dashboard_recipient(script, user) },
+                public_key: p2pk_public_key(script).map(|key| key.to_vec()),
                 script_prefix: prefix.to_vec(),
                 script_truncated: prefix.len() != script.len(),
             });
@@ -277,6 +303,56 @@ mod tests {
         assert_eq!(cb.user_total, Some(310_000_000));
         assert!(cb.outputs[0].is_user);
         assert!(!cb.outputs[1].is_user);
+    }
+
+    #[test]
+    fn devault_block_1842033_has_readable_tag_and_p2pk_output() {
+        // Explorer fixture supplied by the tester. The tx contains binary
+        // merged-mining data before its final /Mining-Dutch/-SOLO tag.
+        let raw = concat!(
+            "01000000010000000000000000000000000000000000000000000000000000000000000000ffffffff",
+            "5603711b1c0461df2f6b0afabe6d6da80e39ceb2535d884b92c91c02b3f6fed288138e3ac48b37e1352",
+            "eee1d57076d000100000000000024000004507e000000c31403132f4d696e696e672d44757463682f2d534f4c4f",
+            "00000000010095e73b01000000232102114e157d511bb0352de6a9406024b6ae06a9a008c462024cc92297cef3f2cd03ac00000000"
+        );
+        let mut bytes = vec![0; raw.len() / 2];
+        hex2bin(raw.as_bytes(), &mut bytes);
+        // A representative split inside the input's binary extranonce data,
+        // before the tag. The original pool split is not in the explorer.
+        let cb = decode(&bytes, 90..98, b"pool-account").unwrap();
+        assert_eq!(cb.height, Some(1_842_033));
+        assert_eq!(cb.tag, "/Mining-Dutch/-SOLO");
+        assert_eq!(cb.total, 5_300_000_000);
+        assert_eq!(cb.user_total, None);
+        assert_eq!(cb.count, 1);
+        assert_eq!(
+            to_hex(cb.outputs[0].public_key.as_deref().unwrap()),
+            "02114e157d511bb0352de6a9406024b6ae06a9a008c462024cc92297cef3f2cd03"
+        );
+        assert!(!cb.outputs[0].is_user);
+        assert!(cb.outputs[0].recipient.is_none());
+    }
+
+    #[test]
+    fn tag_does_not_join_binary_or_extranonce_fragments() {
+        let script = b"abc\x00noise\x00/Dynamic/\x00/Pool/";
+        assert_eq!(readable_tag(script, 0, 10..19), "/Pool/");
+        assert_eq!(readable_tag(b"xx\x00zz\x01", 0, 0..0), "");
+    }
+
+    #[test]
+    fn p2pk_requires_full_matching_script() {
+        let mut script = vec![0x21, 0x02];
+        script.extend([0x11; 32]);
+        assert!(p2pk_public_key(&script).is_none());
+        script.push(0xac);
+        assert_eq!(p2pk_public_key(&script), Some(&script[1..34]));
+        script.push(0x51);
+        assert!(p2pk_public_key(&script).is_none());
+        let mut uncompressed = vec![0x41, 0x04];
+        uncompressed.extend([0x11; 64]);
+        uncompressed.push(0xac);
+        assert_eq!(p2pk_public_key(&uncompressed), Some(&uncompressed[1..66]));
     }
 
     #[test]

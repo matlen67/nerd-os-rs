@@ -131,6 +131,8 @@ export interface IDashboardV2MiningOutput {
     isUser: boolean;
     opReturn: boolean;
     address?: string;
+    /** Full public key of a recognized P2PK script. */
+    publicKey?: string;
     script: string;
     scriptTruncated: boolean;
 }
