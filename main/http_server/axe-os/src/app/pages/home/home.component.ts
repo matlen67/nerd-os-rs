@@ -144,6 +144,8 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   protected get asicChartColor(): string { return HOME_CFG.colors.asicTemp; }
   protected get vregChartColor(): string { return HOME_CFG.colors.vregTemp; }
   protected get fillTemperatureAreas(): boolean { return true; }
+  protected get temperatureLineWidth(): number | undefined { return undefined; }
+  protected get temperatureAxisMaxPadC(): number { return HOME_CFG.tempScale.axisMaxPadC ?? 2; }
   protected get preserveCoreVoltagePrecision(): boolean { return false; }
   protected get requestMiningDetails(): boolean { return false; }
 
@@ -476,6 +478,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
   private tempYAxisMinStepC: number = HOME_CFG.yAxis.minTickSteps.tempMinStepC;
   private lastTempAxisMin: number | null = null;
   private lastTempAxisMax: number | null = null;
+  private lastTempAxisMaxPadC: number | null = null;
   // Chunk size for the history drainer (0 means no limit)
   private chunkSizeDrainer: number = HOME_CFG.historyDrain.chunkSize;
   // --- Rendering smoothing (visual only)
@@ -760,6 +763,7 @@ export class HomeComponent implements AfterViewChecked, OnInit, OnDestroy {
       asicTempColor: this.asicChartColor,
       vregTempColor: this.vregChartColor,
       fillTemperatureAreas: this.fillTemperatureAreas,
+      temperatureLineWidth: this.temperatureLineWidth,
       series: {
         labels: this.dataLabel,
         hr1m: this.dataData1m,
@@ -1434,6 +1438,15 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
       asicTemp: asic ?? [],
     };
 
+    const axisMaxPadC = this.temperatureAxisMaxPadC;
+    if (this.lastTempAxisMaxPadC !== axisMaxPadC) {
+      // A theme can change the scale padding. Do not retain the old scale
+      // through hysteresis when entering/leaving that theme.
+      this.lastTempAxisMin = null;
+      this.lastTempAxisMax = null;
+      this.lastTempAxisMaxPadC = axisMaxPadC;
+    }
+
     const { bounds, tempAxisMin, tempAxisMax } = computeHomeChartScales({
       labels,
       xMinMs,
@@ -1447,7 +1460,7 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
       liveRefHs: this.lastLivePoolSumHs,
       softIncludeRel: HOME_CFG.yAxis.hashrateSoftIncludeRel,
       axisMinPadC: HOME_CFG.tempScale.axisMinPadC,
-      axisMaxPadC: HOME_CFG.tempScale.axisMaxPadC,
+      axisMaxPadC,
       tempHysteresisC: HOME_CFG.tempScale.hysteresisC,
       prevTempMin: this.lastTempAxisMin,
       prevTempMax: this.lastTempAxisMax,
@@ -2052,6 +2065,7 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
       asicTempColor: this.asicChartColor,
       vregTempColor: this.vregChartColor,
       fillTemperatureAreas: this.fillTemperatureAreas,
+      temperatureLineWidth: this.temperatureLineWidth,
     });
     const datasets: any[] = this.chartData?.datasets ?? [];
     datasets.forEach((dataset: any, i: number) => {
@@ -2060,6 +2074,7 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
       dataset.borderColor = style.borderColor;
       dataset.backgroundColor = style.backgroundColor;
       dataset.fill = style.fill;
+      if (dataset.yAxisID === 'y_temp') dataset.borderWidth = style.borderWidth;
       if (style.pill) dataset.pill = { ...style.pill };
     });
     this.barFill = this.hashrateColor;
@@ -2068,6 +2083,9 @@ private setAxisPadding(cfg: any, persist: boolean = false): void {
     if (this.chart) {
       this.chart.options = this.chartOptions;
       this.ngZone.runOutsideAngular(() => {
+        if (this.lastTempAxisMaxPadC !== this.temperatureAxisMaxPadC) {
+          this.updateAxesScaleAdaptive();
+        }
         this.chart!.update();
       });
     }

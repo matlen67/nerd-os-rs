@@ -59,6 +59,14 @@ export class HomeGaiaComponent extends HomeComponent {
     return !this.usesDarkGaiaColors;
   }
 
+  protected override get temperatureLineWidth(): number | undefined {
+    return this.isModern ? 0.8 : super.temperatureLineWidth;
+  }
+
+  protected override get temperatureAxisMaxPadC(): number {
+    return super.temperatureAxisMaxPadC + (this.isModern ? 20 : 0);
+  }
+
   private readonly sysService = inject(SystemService);
 
   // Wi-Fi details, device model and firmware version for the uptime card and footer

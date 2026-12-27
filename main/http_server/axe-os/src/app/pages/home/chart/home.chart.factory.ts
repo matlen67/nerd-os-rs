@@ -15,6 +15,7 @@ export interface HomeChartFactoryDeps {
   asicTempColor?: string;
   vregTempColor?: string;
   fillTemperatureAreas?: boolean;
+  temperatureLineWidth?: number;
 }
 
 export interface HomeChartConfig {
@@ -25,7 +26,7 @@ export interface HomeChartConfig {
 export function createHomeChartConfig(deps: HomeChartFactoryDeps): HomeChartConfig {
   const chartData = {
     labels: deps.series.labels,
-    datasets: createHomeDatasets({ t: deps.translate, series: deps.series, hashrateColor: deps.hashrateColor, asicTempColor: deps.asicTempColor, vregTempColor: deps.vregTempColor, fillTemperatureAreas: deps.fillTemperatureAreas }),
+    datasets: createHomeDatasets({ t: deps.translate, series: deps.series, hashrateColor: deps.hashrateColor, asicTempColor: deps.asicTempColor, vregTempColor: deps.vregTempColor, fillTemperatureAreas: deps.fillTemperatureAreas, temperatureLineWidth: deps.temperatureLineWidth }),
   };
 
   applyHomeDatasetRenderOrder(chartData.datasets as any[]);

@@ -13,7 +13,7 @@ export interface HomeChartSeriesRefs {
   asicTemp: number[];
 }
 
-export function createHomeDatasets(opts: { t: (key: string) => string; series: HomeChartSeriesRefs; hashrateColor?: string; asicTempColor?: string; vregTempColor?: string; fillTemperatureAreas?: boolean }): any[] {
+export function createHomeDatasets(opts: { t: (key: string) => string; series: HomeChartSeriesRefs; hashrateColor?: string; asicTempColor?: string; vregTempColor?: string; fillTemperatureAreas?: boolean; temperatureLineWidth?: number }): any[] {
   const { t, series } = opts;
   const HR_BASE_COLOR = opts.hashrateColor ?? HOME_CFG.colors.hashrateBase;
   const ASIC_COLOR = opts.asicTempColor ?? HOME_CFG.colors.asicTemp;
@@ -163,7 +163,7 @@ export function createHomeDatasets(opts: { t: (key: string) => string; series: H
     tension: .4,
     cubicInterpolationMode: 'monotone',
     pointRadius: 0,
-    borderWidth: 1.4
+    borderWidth: opts.temperatureLineWidth ?? 1.4
   },
   {
     type: 'line',
@@ -177,7 +177,7 @@ export function createHomeDatasets(opts: { t: (key: string) => string; series: H
     tension: .4,
     cubicInterpolationMode: 'monotone',
     pointRadius: 0,
-    borderWidth: 1.3
+    borderWidth: opts.temperatureLineWidth ?? 1.3
   }
   ];
 }
