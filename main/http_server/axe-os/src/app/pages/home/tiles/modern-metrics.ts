@@ -44,9 +44,10 @@ function errorPercentage(valid: number | null, invalid: number | null): number |
 
 // A display-only sanity check, not a hardware limit. The current frequency is
 // the target and measurements can straddle a ramp or have counter noise.
-// Allow a deliberately generous 4x nominal throughput before rejecting a
-// physically implausible sample. Do not silently clamp real error readings.
-const COUNTER_SANITY_FACTOR = 4;
+// Allow 50% headroom above nominal throughput before flagging a sample.
+// Samples that straddle a frequency ramp can temporarily be flagged too.
+// Do not silently clamp real error readings.
+const COUNTER_SANITY_FACTOR = 1.5;
 type AsicPerformance = Pick<IDashboardV2Performance, 'chips' | 'asicCount'>
   & Partial<Pick<IDashboardV2Performance, 'frequency' | 'smallCoreCount'>>;
 

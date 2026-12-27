@@ -107,10 +107,42 @@ describe('Modern ASIC analysis', () => {
   });
 
   it('scales the plausibility guard using chip cores and current clock, not a fixed GH/s value', () => {
-    const chips = [{ hashRate: 200, errorHashRate: 2200 }];
+    const chips = [{ hashRate: 200, errorHashRate: 1000 }];
     expect(analyzeAsics({ asicCount: 1, frequency: 200, smallCoreCount: 2040, chips }).implausibleCount).toBe(1);
     expect(analyzeAsics({ asicCount: 1, frequency: 600, smallCoreCount: 2040, chips }).implausibleCount).toBe(0);
     expect(analyzeAsics({ asicCount: 1, frequency: 600, smallCoreCount: 894, chips }).implausibleCount).toBe(1);
+  });
+
+  it('flags the overcount at 240 MHz and 1.104 V without hiding other ASIC readings', () => {
+    // The screenshot reports rounded percentages; reconstruct error GH/s.
+    const errorRate = (valid: number, pct: number) => valid * pct / (100 - pct);
+    const analysis = analyzeAsics({
+      asicCount: 4, frequency: 240, smallCoreCount: 2040,
+      chips: [
+        { hashRate: 429.5, errorHashRate: errorRate(429.5, 11.35) },
+        { hashRate: 487.1, errorHashRate: 0 },
+        { hashRate: 359.1, errorHashRate: errorRate(359.1, 59.96) },
+        { hashRate: 454.4, errorHashRate: errorRate(454.4, 12.56) },
+      ],
+    });
+    expect(analysis.implausibleCount).toBe(1);
+    expect(analysis.chips[2].implausible).toBeTrue();
+    expect(analysis.chips[2].validGh).toBe(359.1);
+    expect(analysis.chips[2].invalidWidth).toBe(0);
+    expect(analysis.chips[2].errorPct).toBeNull();
+    expect(analysis.chips[0].errorPct).toBeCloseTo(11.35, 2);
+    expect(analysis.chips[3].errorPct).toBeCloseTo(12.56, 2);
+    expect(analysis.totalErrorPct).toBeNull();
+  });
+
+  it('allows the 150 percent boundary and flags values beyond it at 240 MHz', () => {
+    // 240 * 2040 / 1000 * 1.5 = 734.4 GH/s.
+    const info = { asicCount: 1, frequency: 240, smallCoreCount: 2040 };
+    const accepted = analyzeAsics({ ...info, chips: [{ hashRate: 400, errorHashRate: 334.4 }] });
+    expect(accepted.implausibleCount).toBe(0);
+    const flagged = analyzeAsics({ ...info, chips: [{ hashRate: 400, errorHashRate: 334.5 }] });
+    expect(flagged.implausibleCount).toBe(1);
+    expect(flagged.totalErrorPct).toBeNull();
   });
 
   it('also prevents an implausible valid counter from skewing the scale', () => {
