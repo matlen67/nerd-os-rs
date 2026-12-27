@@ -39,3 +39,7 @@
     </strong>
   </span>
 </div>
+
+<div class="modern-asic__note" *ngIf="analysis.implausibleCount > 0">
+  {{ 'HOME.ASIC_UNRELIABLE_VOLTAGE_HINT' | translate }}
+</div>

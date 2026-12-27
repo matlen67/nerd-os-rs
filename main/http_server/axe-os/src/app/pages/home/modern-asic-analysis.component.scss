@@ -86,6 +86,12 @@
 }
 .modern-asic__no-data { font-size: 0.75rem; color: var(--text-hint-color); }
 
+.modern-asic__note {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--modern-asic-invalid);
+}
+
 /* Shared intrinsic column widths on browsers supporting subgrid. */
 @supports (grid-template-columns: subgrid) {
   .modern-asic__rows {
