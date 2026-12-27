@@ -1,5 +1,8 @@
 [![](https://dcbadge.vercel.app/api/server/3E8ca2dkcC)](https://discord.gg/3E8ca2dkcC)
 
+<img width="2302" height="1655" alt="NerdOS-Modern2" src="https://github.com/user-attachments/assets/f44e3ef3-dcac-4421-8949-1d62a517e318" />
+
+
 # NerdOS (Rust)
 
 Firmware for the NerdAxe and NerdQAxe family of Bitcoin miners (ESP32-S3,
