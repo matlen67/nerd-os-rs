@@ -60,6 +60,8 @@
     "ASIC_VALID": "Valid",
     "ASIC_HARDWARE_ERRORS": "Hardware errors",
     "ASIC_NO_DATA": "No ASIC counter data available.",
+    "ASIC_IMPLAUSIBLE_SAMPLE": "Implausible ASIC counter reading. Error rate unavailable; raw total",
+    "ASIC_INCOMPLETE_SAMPLE": "Total error rate unavailable: {{count}} implausible ASIC reading(s).",
     "HASH_RATE": "Hash Rate",
     "HASH_RATE_TOOLTIP": "Hash rate reported by the ASICs.",
     "HASH_RATE_CHART": "Nerd* Chart",

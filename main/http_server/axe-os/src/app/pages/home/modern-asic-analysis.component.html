@@ -13,9 +13,10 @@
         <span class="modern-asic__invalid" [style.width.%]="chip.invalidWidth"></span>
       </div>
       <span class="modern-asic__rate">{{ chip.validGh === null ? '—' : (chip.validGh | number:'1.1-1') }}<small *ngIf="chip.validGh !== null"> GH/s</small></span>
-      <span class="modern-asic__error" [class.modern-asic__warning]="chip.errorPct !== null && chip.errorPct >= errorHighlightPct"
-            [class.modern-asic__good]="chip.errorPct !== null && chip.errorPct < errorHighlightPct">
-        {{ chip.errorPct === null ? '—' : (chip.errorPct | number:'1.2-2') + ' %' }}
+      <span class="modern-asic__error" [class.modern-asic__warning]="chip.implausible || (chip.errorPct !== null && chip.errorPct >= errorHighlightPct)"
+            [class.modern-asic__good]="chip.errorPct !== null && chip.errorPct < errorHighlightPct"
+            [attr.title]="chip.implausible ? ('HOME.ASIC_IMPLAUSIBLE_SAMPLE' | translate) + (chip.rawTotalGh !== null ? ' (' + (chip.rawTotalGh | number:'1.1-1') + ' GH/s)' : '') : null">
+        {{ chip.errorPct === null ? (chip.implausible ? '— !' : '—') : (chip.errorPct | number:'1.2-2') + ' %' }}
       </span>
     </div>
   </div>
@@ -31,9 +32,10 @@
   </div>
   <span class="modern-asic__total">
     {{ 'HOME.ASIC_TOTAL_ERROR_RATE' | translate }}
-    <strong [class.modern-asic__warning]="analysis.totalErrorPct !== null && analysis.totalErrorPct >= errorHighlightPct"
-            [class.modern-asic__good]="analysis.totalErrorPct !== null && analysis.totalErrorPct < errorHighlightPct">
-      {{ analysis.totalErrorPct === null ? '—' : (analysis.totalErrorPct | number:'1.2-2') + ' %' }}
+    <strong [class.modern-asic__warning]="analysis.implausibleCount > 0 || (analysis.totalErrorPct !== null && analysis.totalErrorPct >= errorHighlightPct)"
+            [class.modern-asic__good]="analysis.totalErrorPct !== null && analysis.totalErrorPct < errorHighlightPct"
+            [attr.title]="analysis.implausibleCount ? ('HOME.ASIC_INCOMPLETE_SAMPLE' | translate:{ count: analysis.implausibleCount }) : null">
+      {{ analysis.totalErrorPct === null ? (analysis.implausibleCount ? '— !' : '—') : (analysis.totalErrorPct | number:'1.2-2') + ' %' }}
     </strong>
   </span>
 </div>

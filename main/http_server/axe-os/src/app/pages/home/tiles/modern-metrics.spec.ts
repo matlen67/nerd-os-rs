@@ -55,7 +55,7 @@ describe('Modern ASIC analysis', () => {
   });
 
   it('does not show false totals or draw a misleading bar for missing data', () => {
-    expect(analyzeAsics({ asicCount: 4 })).toEqual({ chips: [], totalErrorPct: null });
+    expect(analyzeAsics({ asicCount: 4 })).toEqual({ chips: [], totalErrorPct: null, implausibleCount: 0 });
     const partial = analyzeAsics({ asicCount: 4, chips: [{ hashRate: 1000, errorHashRate: 0 }] });
     expect(partial.totalErrorPct).toBeNull();
     expect(partial.chips[0].validGh).toBe(1000);
@@ -69,4 +69,60 @@ describe('Modern ASIC analysis', () => {
     expect(invalid.chips[1].validGh).toBeNull();
     expect(invalid.chips[1].invalidGh).toBeNull();
   });
+  it('does not let the December screenshot counter spike flatten all other ASIC bars', () => {
+    // Reconstructed from the rounded displayed percentages at reduced clock.
+    const analysis = analyzeAsics({
+      asicCount: 4, frequency: 200, smallCoreCount: 2040,
+      chips: [
+        { hashRate: 421.8, errorHashRate: 68.7221537 },
+        { hashRate: 459.6, errorHashRate: 0.8749023 },
+        { hashRate: 367.6, errorHashRate: 262203.82857 },
+        { hashRate: 441.5, errorHashRate: 62.7256738 },
+      ],
+    });
+    expect(analysis.implausibleCount).toBe(1);
+    expect(analysis.totalErrorPct).toBeNull();
+    expect(analysis.chips[0].errorPct).toBeCloseTo(14.01, 2);
+    expect(analysis.chips[1].errorPct).toBeCloseTo(0.19, 2);
+    expect(analysis.chips[3].errorPct).toBeCloseTo(12.44, 2);
+    expect(analysis.chips[0].validWidth).toBeGreaterThan(80);
+    expect(analysis.chips[1].validWidth).toBeGreaterThan(90);
+    expect(analysis.chips[2].implausible).toBeTrue();
+    expect(analysis.chips[2].validGh).toBe(367.6);
+    expect(analysis.chips[2].validWidth).toBeGreaterThan(70);
+    expect(analysis.chips[2].invalidWidth).toBe(0);
+    expect(analysis.chips[2].errorPct).toBeNull();
+    expect(analysis.chips[2].rawTotalGh).toBeGreaterThan(260000);
+    expect(analysis.chips[3].validWidth + analysis.chips[3].invalidWidth).toBeCloseTo(100, 8);
+  });
+
+  it('preserves a real 100 percent error rate within a plausible throughput', () => {
+    const analysis = analyzeAsics({
+      asicCount: 1, frequency: 200, smallCoreCount: 2040,
+      chips: [{ hashRate: 0, errorHashRate: 400 }],
+    });
+    expect(analysis.implausibleCount).toBe(0);
+    expect(analysis.chips[0].invalidWidth).toBe(100);
+    expect(analysis.totalErrorPct).toBe(100);
+  });
+
+  it('scales the plausibility guard using chip cores and current clock, not a fixed GH/s value', () => {
+    const chips = [{ hashRate: 200, errorHashRate: 2200 }];
+    expect(analyzeAsics({ asicCount: 1, frequency: 200, smallCoreCount: 2040, chips }).implausibleCount).toBe(1);
+    expect(analyzeAsics({ asicCount: 1, frequency: 600, smallCoreCount: 2040, chips }).implausibleCount).toBe(0);
+    expect(analyzeAsics({ asicCount: 1, frequency: 600, smallCoreCount: 894, chips }).implausibleCount).toBe(1);
+  });
+
+  it('also prevents an implausible valid counter from skewing the scale', () => {
+    const analysis = analyzeAsics({
+      asicCount: 2, frequency: 600, smallCoreCount: 2040,
+      chips: [{ hashRate: 500000, errorHashRate: 0 }, { hashRate: 1200, errorHashRate: 24 }],
+    });
+    expect(analysis.implausibleCount).toBe(1);
+    expect(analysis.totalErrorPct).toBeNull();
+    expect(analysis.chips[0].validGh).toBeNull();
+    expect(analysis.chips[0].validWidth).toBe(0);
+    expect(analysis.chips[1].validWidth + analysis.chips[1].invalidWidth).toBeCloseTo(100, 8);
+  });
+
 });

@@ -60,6 +60,8 @@
     "ASIC_VALID": "Gültig",
     "ASIC_HARDWARE_ERRORS": "Hardwarefehler",
     "ASIC_NO_DATA": "Keine ASIC-Messdaten verfügbar.",
+    "ASIC_IMPLAUSIBLE_SAMPLE": "Unplausibler ASIC-Zählerwert. Fehlerrate nicht verfügbar; Roh-Gesamthashrate",
+    "ASIC_INCOMPLETE_SAMPLE": "Gesamtfehlerrate nicht verfügbar: {{count}} unplausible ASIC-Messwerte.",
     "HASH_RATE": "Hash-Rate",
     "HASH_RATE_TOOLTIP": "Von den ASICs gemeldete Hash-Rate.",
     "HASH_RATE_CHART": "Nerd* Diagramme",

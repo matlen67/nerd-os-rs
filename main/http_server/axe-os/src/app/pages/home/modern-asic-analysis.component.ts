@@ -14,7 +14,7 @@ import { analyzeAsics, AsicAnalysis, AsicAnalysisRow } from './tiles/modern-metr
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModernAsicAnalysisComponent {
-  public analysis: AsicAnalysis = { chips: [], totalErrorPct: null };
+  public analysis: AsicAnalysis = { chips: [], totalErrorPct: null, implausibleCount: 0 };
 
   // One percentage point marks the visual warning color; it is not a mining limit.
   public readonly errorHighlightPct = 1;
