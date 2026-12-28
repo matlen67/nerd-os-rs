@@ -41,6 +41,8 @@
     "ASIC_VALID": "有效",
     "ASIC_HARDWARE_ERRORS": "硬件错误",
     "ASIC_NO_DATA": "暂无 ASIC 计数器数据。",
+    "MINING_RECENT_SHARES": "最近的 Share",
+    "MINING_SHARE_AGE": "{{seconds}} 秒前",
     "ASIC_IMPLAUSIBLE_SAMPLE": "ASIC 计数器读数异常。错误率不可用；原始总算力",
     "ASIC_INCOMPLETE_SAMPLE": "总错误率不可用：{{count}} 个 ASIC 读数异常。",
     "ASIC_UNRELIABLE_VOLTAGE_HINT": "ASIC 测量数据不可靠。核心电压可能过低。",

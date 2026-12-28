@@ -41,6 +41,8 @@
     "ASIC_VALID": "Validă",
     "ASIC_HARDWARE_ERRORS": "Erori hardware",
     "ASIC_NO_DATA": "Nu există date de la contoarele ASIC.",
+    "MINING_RECENT_SHARES": "Share-uri recente",
+    "MINING_SHARE_AGE": "acum {{seconds}} s",
     "ASIC_IMPLAUSIBLE_SAMPLE": "Citire neplauzibilă a contorului ASIC. Rata de erori nu este disponibilă; rata de hash totală brută",
     "ASIC_INCOMPLETE_SAMPLE": "Rata totală de erori nu este disponibilă: {{count}} citiri ASIC neplauzibile.",
     "ASIC_UNRELIABLE_VOLTAGE_HINT": "Citiri ASIC nesigure. Tensiunea nucleului ar putea fi prea mică.",

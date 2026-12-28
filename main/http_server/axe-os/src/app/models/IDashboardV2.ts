@@ -149,12 +149,17 @@ export interface IDashboardV2MiningJob {
     outputs?: IDashboardV2MiningOutput[];
 }
 
-export interface IDashboardV2LiveShare {
-    pool: number;
+export interface IDashboardV2ShareSample {
     hash: string;
     difficulty: number;
     verified: number;
     ageSeconds: number;
+}
+
+export interface IDashboardV2LiveShare extends IDashboardV2ShareSample {
+    pool: number;
+    /** Up to four previous locally verified shares, newest first. */
+    recent?: IDashboardV2ShareSample[];
 }
 
 export interface IDashboardV2MiningDetails {

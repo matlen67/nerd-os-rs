@@ -88,6 +88,37 @@ small { font: inherit; color: var(--text-hint-color); }
 .output-label code { color: inherit; font-size: 0.7rem; }
 .output strong { flex: 0 0 auto; }
 
+/* Compact preceding results; the full hash remains available as a tooltip. */
+.recent-shares {
+  border-top: 1px solid var(--border-basic-color-3);
+  padding-top: 0.6rem;
+  min-width: 0;
+}
+.recent-shares h3 {
+  margin: 0 0 0.3rem;
+  color: var(--text-hint-color);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.recent-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border-basic-color-3);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.recent-share:last-child { border-bottom: 0; }
+.recent-hash { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-hash .leading-zeros { text-shadow: none; }
+.recent-share strong { text-align: right; white-space: nowrap; }
+.recent-age { text-align: right; color: var(--text-hint-color); white-space: nowrap; }
+
 @media (max-width: 850px) {
   :host { grid-template-columns: minmax(0, 1fr); }
 }

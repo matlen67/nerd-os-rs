@@ -41,6 +41,8 @@
     "ASIC_VALID": "Prawidłowy",
     "ASIC_HARDWARE_ERRORS": "Błędy sprzętowe",
     "ASIC_NO_DATA": "Brak danych pomiarowych ASIC.",
+    "MINING_RECENT_SHARES": "Ostatnie udziały",
+    "MINING_SHARE_AGE": "{{seconds}} s temu",
     "ASIC_IMPLAUSIBLE_SAMPLE": "Niewiarygodny odczyt licznika ASIC. Wskaźnik błędów niedostępny; surowa łączna moc obliczeniowa",
     "ASIC_INCOMPLETE_SAMPLE": "Łączny wskaźnik błędów niedostępny: {{count}} niewiarygodnych odczytów ASIC.",
     "ASIC_UNRELIABLE_VOLTAGE_HINT": "Niewiarygodne odczyty ASIC. Napięcie rdzenia może być zbyt niskie.",

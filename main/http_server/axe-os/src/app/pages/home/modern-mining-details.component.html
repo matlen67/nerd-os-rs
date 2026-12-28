@@ -69,6 +69,14 @@
         {{ 'HOME.MINING_VERIFIED' | translate:{ count: (s.verified | number:'1.0-0') } }} ·
         {{ 'HOME.MINING_SHARE_AGE' | translate:{ seconds: (s.ageSeconds | number:'1.0-0') } }}
       </div>
+      <div class="recent-shares" *ngIf="p.recentShares.length">
+        <h3>{{ 'HOME.MINING_RECENT_SHARES' | translate }}</h3>
+        <div class="recent-share" *ngFor="let recent of p.recentShares; trackBy: trackRecentShare">
+          <code class="hash recent-hash" [title]="recent.hash" [attr.aria-label]="recent.hash"><span class="leading-zeros">{{ recent.zeros }}</span>{{ recent.shortRest }}</code>
+          <strong>{{ recent.difficulty | humanReadable }}</strong>
+          <span class="recent-age">{{ 'HOME.MINING_SHARE_AGE' | translate:{ seconds: (recent.ageSeconds | number:'1.0-0') } }}</span>
+        </div>
+      </div>
     </ng-container>
     <ng-template #waitingShare>
       <div class="muted">{{ (p.legacy ? 'HOME.MINING_LIVE_UNAVAILABLE' : 'HOME.MINING_WAIT_SHARE') | translate }}</div>

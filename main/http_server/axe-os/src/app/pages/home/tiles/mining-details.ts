@@ -1,4 +1,4 @@
-import type { IDashboardV2, IDashboardV2LiveShare, IDashboardV2MiningJob, IDashboardV2MiningOutput, IDashboardV2Pool } from '../../../models/IDashboardV2';
+import type { IDashboardV2, IDashboardV2LiveShare, IDashboardV2MiningJob, IDashboardV2MiningOutput, IDashboardV2Pool, IDashboardV2ShareSample } from '../../../models/IDashboardV2';
 
 import * as CryptoJS from 'crypto-js';
 
@@ -55,12 +55,40 @@ interface MiningOutputView extends IDashboardV2MiningOutput {
   p2pkAddress?: string;
 }
 
+export interface RecentShareView extends IDashboardV2ShareSample {
+  zeros: string;
+  shortRest: string;
+}
+
+/** Never synthesize browser history when running against an older firmware. */
+function recentShareViews(share: IDashboardV2LiveShare | undefined): RecentShareView[] {
+  if (!share || !Array.isArray(share.recent)) return [];
+  const result: RecentShareView[] = [];
+  let previous = share.verified;
+  for (const sample of share.recent) {
+    if (!sample || !/^[0-9a-f]{64}$/i.test(sample.hash)
+      || !Number.isFinite(sample.difficulty) || sample.difficulty <= 0
+      || !Number.isSafeInteger(sample.verified) || sample.verified < 1 || sample.verified >= previous
+      || !Number.isFinite(sample.ageSeconds) || sample.ageSeconds < 0
+      || sample.hash === share.hash || result.some(s => s.hash === sample.hash)) continue;
+    const zeros = sample.hash.match(/^0+/)?.[0] ?? '';
+    const rest = sample.hash.slice(zeros.length);
+    result.push({
+      ...sample, zeros, shortRest: rest.length > 12 ? rest.slice(0, 8) + '…' + rest.slice(-4) : rest,
+    });
+    previous = sample.verified;
+    if (result.length === 4) break;
+  }
+  return result;
+}
+
 export interface MiningPoolView {
   index: number;
   pool: IDashboardV2Pool;
   address: string;
   job?: IDashboardV2MiningJob;
   share?: IDashboardV2LiveShare;
+  recentShares: RecentShareView[];
   zeros: string;
   hashRest: string;
   txUpper?: number;
@@ -98,7 +126,7 @@ export function miningPoolViews(info: IDashboardV2): MiningPoolView[] {
       p2pkAddress: output.publicKey ? p2pkCashAddress(output.publicKey, address) : undefined,
     }));
     return [{
-      index, pool, address, job, share, zeros, outputs,
+      index, pool, address, job, share, recentShares: recentShareViews(share), zeros, outputs,
       hashRest: share?.hash.slice(zeros.length) ?? '', txUpper, txExact: depth === 0, payoutPct, legacy,
     }];
   });

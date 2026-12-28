@@ -51,6 +51,7 @@
     "MINING_LEADING_ZEROS": "{{count}} leading zeros",
     "MINING_VERIFIED": "{{count}} locally verified shares since boot",
     "MINING_SHARE_AGE": "{{seconds}} s ago",
+    "MINING_RECENT_SHARES": "Recent shares",
     "MINING_LIVE_UNAVAILABLE": "Live hash requires updated firmware.",
     "MINING_WAIT_SHARE": "Waiting for a locally verified share.",
     "ASIC_ANALYSIS": "ASIC Analysis",

@@ -259,7 +259,13 @@ interval is required. Other themes and clients do not request the extra data.
   characters), its `difficulty`, `verified` (non-duplicate local-ASIC results
   satisfying the existing ASIC threshold since boot for this pool), and
   `ageSeconds`. The SHA-256 digest is reused from the existing result task.
-  These are not the pool's accepted-share counters.
+  These are not the pool's accepted-share counters. The optional `recent`
+  array contains up to four preceding samples, newest first, with `hash`,
+  `difficulty`, `verified` and `ageSeconds` for each. The same pool slot
+  applies to every entry. The current share is not duplicated in this list.
+  A fixed five-entry RAM ring per configured pool slot holds real local
+  results even between dashboard polls; it is reset at firmware reboot.
+  Earlier firmware omits `recent`, which is treated as an empty list.
 * Disconnected, inactive, verification-blocked and paused pools supply no
   current rows. If the job lock is busy or data is unavailable, the UI waits
   for a later poll. Template copies are bounded to 8192 bytes and the

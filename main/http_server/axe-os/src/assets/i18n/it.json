@@ -41,6 +41,8 @@
     "ASIC_VALID": "Valido",
     "ASIC_HARDWARE_ERRORS": "Errori hardware",
     "ASIC_NO_DATA": "Nessun dato dei contatori ASIC disponibile.",
+    "MINING_RECENT_SHARES": "Share recenti",
+    "MINING_SHARE_AGE": "{{seconds}} s fa",
     "ASIC_IMPLAUSIBLE_SAMPLE": "Lettura non plausibile del contatore ASIC. Tasso di errore non disponibile; velocità di hash totale grezza",
     "ASIC_INCOMPLETE_SAMPLE": "Tasso di errore totale non disponibile: {{count}} letture ASIC non plausibili.",
     "ASIC_UNRELIABLE_VOLTAGE_HINT": "Misurazioni ASIC inaffidabili. La tensione del core potrebbe essere troppo bassa.",

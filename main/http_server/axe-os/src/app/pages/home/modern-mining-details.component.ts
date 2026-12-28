@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import type { IDashboardV2 } from '../../models/IDashboardV2';
-import { MiningPoolView, miningPoolViews } from './tiles/mining-details';
+import { MiningPoolView, miningPoolViews, RecentShareView } from './tiles/mining-details';
 import { PipesModule } from '../../pipes/pipes.module';
 
 @Component({
@@ -19,4 +19,5 @@ export class ModernMiningDetailsComponent {
     this.pools = miningPoolViews(info);
   }
   trackPool(_index: number, item: MiningPoolView): number { return item.index; }
+  trackRecentShare(_index: number, item: RecentShareView): number { return item.verified; }
 }

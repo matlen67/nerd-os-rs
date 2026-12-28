@@ -235,19 +235,53 @@ pub(crate) struct Share {
     pub timestamp_us: i64,
 }
 
-static SHARES: Mutex<[Option<Share>; 2]> = Mutex::new([None, None]);
+// Five real ASIC results per configured pool slot, including the live one.
+const SHARE_HISTORY_LEN: usize = 5;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ShareHistory {
+    entries: [Option<Share>; SHARE_HISTORY_LEN],
+    next: usize,
+    verified: u64,
+}
+
+impl ShareHistory {
+    const fn new() -> Self {
+        Self { entries: [None; SHARE_HISTORY_LEN], next: 0, verified: 0 }
+    }
+
+    fn record(&mut self, hash: [u8; 32], difficulty: f64, timestamp_us: i64) {
+        if !difficulty.is_finite() || difficulty <= 0.0 { return; }
+        self.verified = self.verified.saturating_add(1);
+        self.entries[self.next] = Some(Share {
+            hash, difficulty, verified: self.verified, timestamp_us,
+        });
+        self.next = (self.next + 1) % SHARE_HISTORY_LEN;
+    }
+
+    /// The latest share first, then up to four previous results. No allocations.
+    pub(crate) fn newest_first(&self) -> impl Iterator<Item = &Share> + '_ {
+        (0..SHARE_HISTORY_LEN).filter_map(move |offset| {
+            self.entries[(self.next + SHARE_HISTORY_LEN - 1 - offset) % SHARE_HISTORY_LEN].as_ref()
+        })
+    }
+}
+
+static SHARES: Mutex<[ShareHistory; 2]> = Mutex::new([ShareHistory::new(); 2]);
 
 /// Records only non-duplicate local-ASIC results satisfying the existing
 /// firmware threshold. The pool's accepted/rejected counters are independent.
+/// The bounded RAM ring is reset on reboot, not on dashboard refresh.
 pub(crate) fn record_share(pool: i32, hash: [u8; 32], difficulty: f64) {
     if !difficulty.is_finite() || difficulty <= 0.0 { return; }
+    let timestamp_us = now_us();
     let mut shares = SHARES.lock().unwrap_or_else(|e| e.into_inner());
     let Some(slot) = usize::try_from(pool).ok().and_then(|p| shares.get_mut(p)) else { return; };
-    let verified = slot.map_or(1, |s| s.verified.saturating_add(1));
-    *slot = Some(Share { hash, difficulty, verified, timestamp_us: now_us() });
+    slot.record(hash, difficulty, timestamp_us);
 }
 
-pub(crate) fn shares() -> [Option<Share>; 2] {
+/// Copy the small fixed-size snapshot under the lock. HTTP serializes outside it.
+pub(crate) fn shares() -> [ShareHistory; 2] {
     *SHARES.lock().unwrap_or_else(|e| e.into_inner())
 }
 
@@ -255,6 +289,41 @@ pub(crate) fn shares() -> [Option<Share>; 2] {
 mod tests {
     use super::*;
     use crate::util::cutil::to_hex;
+
+    #[test]
+    fn share_history_keeps_only_the_five_newest_in_order() {
+        let mut history = ShareHistory::new();
+        assert_eq!(history.newest_first().count(), 0);
+        history.record([1; 32], 101.0, 1_000_000);
+        assert_eq!(history.newest_first().count(), 1);
+        for n in 2u8..=12 {
+            history.record([n; 32], 100.0 + f64::from(n), i64::from(n) * 1_000_000);
+        }
+        let shares: Vec<_> = history.newest_first().collect();
+        assert_eq!(shares.len(), 5);
+        for (i, share) in shares.iter().enumerate() {
+            let n = 12 - i as u8;
+            assert_eq!(share.hash, [n; 32]);
+            assert_eq!(share.difficulty, 100.0 + f64::from(n));
+            assert_eq!(share.verified, u64::from(n));
+            assert_eq!(share.timestamp_us, i64::from(n) * 1_000_000);
+        }
+    }
+
+    #[test]
+    fn share_history_is_independent_per_pool_and_ignores_invalid_difficulty() {
+        let mut histories = [ShareHistory::new(); 2];
+        histories[0].record([1; 32], 1000.0, 1);
+        for difficulty in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            histories[0].record([2; 32], difficulty, 2);
+        }
+        histories[1].record([3; 32], 2000.0, 3);
+        histories[1].record([4; 32], 3000.0, 4);
+        assert_eq!(histories[0].newest_first().map(|s| s.hash[0]).collect::<Vec<_>>(), vec![1]);
+        assert_eq!(histories[0].verified, 1);
+        assert_eq!(histories[1].newest_first().map(|s| s.hash[0]).collect::<Vec<_>>(), vec![4, 3]);
+        assert_eq!(histories[1].verified, 2);
+    }
 
     fn tx() -> (Vec<u8>, Range<usize>) {
         let mut tx = vec![1, 0, 0, 0, 1];

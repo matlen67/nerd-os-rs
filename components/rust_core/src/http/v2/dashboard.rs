@@ -398,7 +398,7 @@ fn mining_details(d: &Dashboard) -> Json {
     let mut share_rows = Vec::new();
     if !d.shutdown && d.mining_state == pause::State::Running {
         let shares = dashboard::shares();
-        for (pool, share) in shares.iter().enumerate() {
+        for (pool, history) in shares.iter().enumerate() {
             let info = &d.manager.pools[pool];
             if !(d.manager.dual || d.manager.selected == pool as c_int)
                 || !info.connected
@@ -443,13 +443,21 @@ fn mining_details(d: &Dashboard) -> Json {
                 }
                 work_rows.push(row.into());
             }
-            if let Some(share) = share {
-                let mut row = Obj::new();
+            let mut newest = history.newest_first();
+            if let Some(share) = newest.next() {
+                let now = now_us();
+                let sample = |s: &dashboard::Share| {
+                    let mut row = Obj::new();
+                    row.set("hash", Json::Str(to_hex(&s.hash).into_bytes()))
+                        .double("difficulty", s.difficulty)
+                        .uint("verified", s.verified)
+                        .uint("ageSeconds", (now.saturating_sub(s.timestamp_us).max(0) / 1_000_000) as u64);
+                    row
+                };
+                // Preserve the existing live-share fields for older web UIs.
+                let mut row = sample(share);
                 row.uint("pool", pool as u64)
-                    .set("hash", Json::Str(to_hex(&share.hash).into_bytes()))
-                    .double("difficulty", share.difficulty)
-                    .uint("verified", share.verified)
-                    .uint("ageSeconds", (now_us().saturating_sub(share.timestamp_us).max(0) / 1_000_000) as u64);
+                    .arr("recent", newest.map(|s| sample(s).into()).collect());
                 share_rows.push(row.into());
             }
         }

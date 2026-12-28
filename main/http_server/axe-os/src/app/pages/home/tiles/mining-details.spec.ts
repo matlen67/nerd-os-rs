@@ -35,6 +35,48 @@ describe('Modern mining details', () => {
     expect(pools[1].hashRest).toBe('a'.repeat(56));
   });
 
+  const sample = (verified: number, nibble: string) => ({
+    hash: '0000000000' + nibble.repeat(54),
+    difficulty: verified * 1000,
+    verified,
+    ageSeconds: 100 - verified,
+  });
+
+  it('shows the four preceding genuine shares of each pool, newest first', () => {
+    const d = info();
+    d.miningDetails.shares = [
+      { pool: 0, ...sample(20, 'a'), recent: [
+        sample(19, 'b'), sample(18, 'c'), sample(17, 'd'), sample(16, 'e'),
+      ] },
+      { pool: 1, ...sample(9, 'f'), recent: [sample(8, '1'), sample(7, '2')] },
+    ];
+    const pools = miningPoolViews(d);
+    expect(pools[0].share?.verified).toBe(20);
+    expect(pools[0].recentShares.map(s => s.verified)).toEqual([19, 18, 17, 16]);
+    expect(pools[1].recentShares.map(s => s.verified)).toEqual([8, 7]);
+    expect(pools[0].recentShares[0].zeros).toBe('0000000000');
+    expect(pools[0].recentShares[0].shortRest).toBe('bbbbbbbb…bbbb');
+    expect(pools[0].recentShares[0].hash).toBe(sample(19, 'b').hash);
+    expect(pools[0].recentShares[0].difficulty).toBe(19000);
+    expect(pools[0].recentShares[0].ageSeconds).toBe(81);
+    expect(d.miningDetails.shares[0].recent.length).toBe(4);
+  });
+
+  it('omits absent, invalid, duplicate and out-of-order samples and caps the list', () => {
+    const d = info();
+    expect(miningPoolViews(d).every(p => p.recentShares.length === 0)).toBeTrue();
+    d.miningDetails.shares = [{ pool: 0, ...sample(20, 'a'), recent: [
+      sample(20, 'a'),
+      { ...sample(19, 'b'), hash: 'bad' },
+      { ...sample(18, 'c'), difficulty: NaN },
+      sample(17, 'd'), sample(18, 'e'), sample(16, 'd'),
+      sample(15, 'f'), sample(14, '1'), sample(13, '2'), sample(12, '3'),
+    ] }];
+    expect(miningPoolViews(d)[0].recentShares.map(s => s.verified)).toEqual([17, 15, 14, 13]);
+    d.stratum.pools[0].connected = false;
+    expect(miningPoolViews(d).map(p => p.recentShares.length)).toEqual([0]);
+  });
+
   it('does not present disconnected, blocked or paused pools as mining', () => {
     const d = info();
     d.stratum.pools[0].connected = false;

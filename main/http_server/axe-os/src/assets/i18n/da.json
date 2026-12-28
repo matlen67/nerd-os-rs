@@ -41,6 +41,8 @@
     "ASIC_VALID": "Gyldig",
     "ASIC_HARDWARE_ERRORS": "Hardwarefejl",
     "ASIC_NO_DATA": "Ingen ASIC-måledata tilgængelige.",
+    "MINING_RECENT_SHARES": "Seneste shares",
+    "MINING_SHARE_AGE": "for {{seconds}} s siden",
     "ASIC_IMPLAUSIBLE_SAMPLE": "Uplausibel ASIC-tælleraflæsning. Fejlraten er ikke tilgængelig; rå samlet hashrate",
     "ASIC_INCOMPLETE_SAMPLE": "Samlet fejlrate er ikke tilgængelig: {{count}} uplausible ASIC-målinger.",
     "ASIC_UNRELIABLE_VOLTAGE_HINT": "Upålidelige ASIC-målinger. Kernespændingen kan være for lav.",
