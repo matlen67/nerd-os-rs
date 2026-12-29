@@ -1,6 +1,7 @@
 [![](https://dcbadge.vercel.app/api/server/3E8ca2dkcC)](https://discord.gg/3E8ca2dkcC)
 
-<img width="2302" height="1655" alt="NerdOS-Modern2" src="https://github.com/user-attachments/assets/f44e3ef3-dcac-4421-8949-1d62a517e318" />
+<img width="2157" height="1645" alt="image" src="https://github.com/user-attachments/assets/81d9d63c-50a2-4026-b2bd-06ab024c66cc" />
+
 
 
 # NerdOS (Rust)
