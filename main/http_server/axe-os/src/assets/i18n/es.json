@@ -21,7 +21,8 @@
     "ERROR": "Error",
     "SUCCESS": "Éxito",
     "JUST_NOW": "Ahora mismo",
-    "SHUTDOWN": "El minero se ha apagado."
+    "SHUTDOWN": "El minero se ha apagado.",
+    "INFO": "Información"
   },
   "NAVIGATION": {
     "HOME": "Inicio",
@@ -152,6 +153,8 @@
     "POOL_SETTINGS": "Configuración del Pool",
     "WIFI_SETTINGS": "Configuración WiFi",
     "MINING_SETTINGS": "Configuración de Minería",
+    "ASIC_SETTINGS": "Configuración de ASIC",
+    "ADVANCED_MINING_SETTINGS": "Configuración Avanzada de Minería",
     "HARDWARE_SETTINGS": "Configuración de Hardware",
     "STRATUM_URL": "URL Stratum",
     "STRATUM_HOST": "Host Stratum",
@@ -649,5 +652,24 @@
     "COINBASE_VERIFY_FORCE_TOOLTIP": "Desconecta y bloquea el pool si la verificación falla.",
     "COINBASE_VERIFY_DISABLED": "Desactivado",
     "COINBASE_RECONNECT_HINT": "Guardar desconectará y reconectará brevemente al pool para aplicar la nueva configuración."
+  },
+  "PROFILES": {
+    "TITLE": "Perfil",
+    "NONE": "Sin perfiles",
+    "ACTIVE": "activo",
+    "APPLY": "Aplicar",
+    "ADD_HINT": "Guardar los valores introducidos abajo como un perfil nuevo (sin aplicarlos)",
+    "DELETE": "Eliminar perfil",
+    "NAME": "Nombre del perfil",
+    "CANCEL": "Cancelar",
+    "SAVE": "Guardar",
+    "SAVED": "Perfil guardado",
+    "DELETED": "Perfil eliminado",
+    "SAVE_FAILED": "No se pudieron guardar los perfiles",
+    "APPLIED": "Perfil \"{{name}}\" aplicado",
+    "APPLY_FAILED": "No se pudo aplicar el perfil",
+    "INVALID": "Algunos valores no son válidos, el perfil no se ha guardado",
+    "UNAPPLIED": "Aún sin aplicar: Guardar o Aplicar envía estos valores al minero",
+    "HELP": "Un perfil guarda la frecuencia, el voltaje del núcleo y la configuración de los ventiladores (no los pools). \"+\" guarda los valores introducidos abajo como un perfil nuevo sin aplicarlos. Aplicar un perfil no requiere reiniciar. Ejemplo: más rápido con excedente solar o más silencioso por la noche. Domótica (sin OTP): POST /api/v2/profiles/apply {\"id\": n}"
   }
 }

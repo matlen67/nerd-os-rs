@@ -21,7 +21,8 @@
     "ERROR": "错误",
     "SUCCESS": "成功",
     "JUST_NOW": "刚刚",
-    "SHUTDOWN": "矿机已关机。"
+    "SHUTDOWN": "矿机已关机。",
+    "INFO": "提示"
   },
   "NAVIGATION": {
     "HOME": "首页",
@@ -152,6 +153,8 @@
     "POOL_SETTINGS": "矿池设置",
     "WIFI_SETTINGS": "WiFi 设置",
     "MINING_SETTINGS": "挖矿设置",
+    "ASIC_SETTINGS": "ASIC 设置",
+    "ADVANCED_MINING_SETTINGS": "高级挖矿设置",
     "HARDWARE_SETTINGS": "硬件设置",
     "STRATUM_URL": "Stratum URL",
     "STRATUM_HOST": "Stratum 主机",
@@ -204,6 +207,8 @@
     "GBT_PASSWORD": "RPC 登录",
     "SV2_AUTHORITY_PUBKEY": "SV2 Authority 公钥",
     "SV2_AUTHORITY_PUBKEY_HINT": "可选的 Base58 编码公钥，用于验证服务器证书。",
+    "SV2_REQUIRE_AUTH": "要求身份验证",
+    "SV2_REQUIRE_AUTH_HINT": "仅当服务器证书通过上方 Authority 公钥验证时才连接。如果启用此项但未设置公钥，矿机将不会连接。",
     "SV2_CHANNEL_TYPE": "SV2 通道类型",
     "SV2_CHANNEL_EXTENDED": "扩展通道",
     "SV2_CHANNEL_STANDARD": "标准通道（实验性）",
@@ -647,5 +652,24 @@
     "COINBASE_MAX_FEE": "矿池最大费用",
     "COINBASE_MAX_FEE_HINT": "当矿池从 coinbase 奖励中分得的比例超过该百分比时，验证会失败（例如 ckpool 的 3% 费用填 3）。",
     "COINBASE_RECONNECT_HINT": "保存后会短暂断开并重新连接矿池，以应用新设置。"
+  },
+  "PROFILES": {
+    "TITLE": "配置方案",
+    "NONE": "无配置方案",
+    "ACTIVE": "使用中",
+    "APPLY": "应用",
+    "ADD_HINT": "将下方输入的值保存为新配置方案（不应用）",
+    "DELETE": "删除配置方案",
+    "NAME": "配置方案名称",
+    "CANCEL": "取消",
+    "SAVE": "保存",
+    "SAVED": "配置方案已保存",
+    "DELETED": "配置方案已删除",
+    "SAVE_FAILED": "配置方案保存失败",
+    "APPLIED": "已应用配置方案“{{name}}”",
+    "APPLY_FAILED": "配置方案应用失败",
+    "INVALID": "部分值无效，配置方案未保存",
+    "UNAPPLIED": "尚未应用：点击“保存”或“应用”后，这些值才会在矿机上生效",
+    "HELP": "配置方案保存频率、核心电压和风扇设置（不含矿池）。“+”将下方输入的值保存为新配置方案，但不会应用。应用配置方案无需重启。例如：太阳能电力有富余时提高速度，夜间降低噪音。家庭自动化（未启用 OTP）：POST /api/v2/profiles/apply {\"id\": n}"
   }
 }

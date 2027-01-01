@@ -21,7 +21,8 @@
     "ERROR": "Eroare",
     "SUCCESS": "Succes",
     "JUST_NOW": "Tocmai acum",
-    "SHUTDOWN": "Minerul a fost oprit."
+    "SHUTDOWN": "Minerul a fost oprit.",
+    "INFO": "Informație"
   },
   "NAVIGATION": {
     "HOME": "Acasă",
@@ -152,6 +153,8 @@
     "POOL_SETTINGS": "Setări pool",
     "WIFI_SETTINGS": "Setări WiFi",
     "MINING_SETTINGS": "Setări mining",
+    "ASIC_SETTINGS": "Setări ASIC",
+    "ADVANCED_MINING_SETTINGS": "Setări mining avansate",
     "HARDWARE_SETTINGS": "Setări hardware",
     "STRATUM_URL": "URL Stratum",
     "STRATUM_HOST": "Host Stratum",
@@ -649,5 +652,24 @@
     "COINBASE_MAX_FEE": "Taxă pool maximă",
     "COINBASE_MAX_FEE_HINT": "Verificarea eșuează dacă cota pool-ului din recompensa coinbase depășește acest procent (de ex. 3 pentru taxa de 3% a ckpool).",
     "COINBASE_RECONNECT_HINT": "Salvarea va deconecta și reconecta scurt la pool pentru a aplica noile setări."
+  },
+  "PROFILES": {
+    "TITLE": "Profil",
+    "NONE": "Niciun profil",
+    "ACTIVE": "activ",
+    "APPLY": "Aplică",
+    "ADD_HINT": "Salvează valorile introduse mai jos ca profil nou (fără a le aplica)",
+    "DELETE": "Șterge profilul",
+    "NAME": "Numele profilului",
+    "CANCEL": "Anulează",
+    "SAVE": "Salvează",
+    "SAVED": "Profil salvat",
+    "DELETED": "Profil șters",
+    "SAVE_FAILED": "Nu s-au putut salva profilurile",
+    "APPLIED": "Profilul \"{{name}}\" a fost aplicat",
+    "APPLY_FAILED": "Nu s-a putut aplica profilul",
+    "INVALID": "Unele valori sunt nevalide, profilul nu a fost salvat",
+    "UNAPPLIED": "Încă neaplicat: Salvează sau Aplică trimite aceste valori către miner",
+    "HELP": "Un profil conține frecvența, tensiunea de nucleu și setările ventilatoarelor (nu și pool-urile). \"+\" salvează valorile introduse mai jos ca profil nou, fără a le aplica. Aplicarea unui profil nu necesită repornire. Exemplu: mai rapid când există surplus de energie solară sau mai silențios noaptea. Automatizarea locuinței (fără OTP): POST /api/v2/profiles/apply {\"id\": n}"
   }
 }

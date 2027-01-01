@@ -21,7 +21,8 @@
     "ERROR": "Erreur",
     "SUCCESS": "Succès",
     "JUST_NOW": "À l'instant",
-    "SHUTDOWN": "Le mineur a été arrêté."
+    "SHUTDOWN": "Le mineur a été arrêté.",
+    "INFO": "Information"
   },
   "NAVIGATION": {
     "HOME": "Accueil",
@@ -152,6 +153,8 @@
     "POOL_SETTINGS": "Paramètres de Pool",
     "WIFI_SETTINGS": "Paramètres WiFi",
     "MINING_SETTINGS": "Paramètres de Minage",
+    "ASIC_SETTINGS": "Paramètres ASIC",
+    "ADVANCED_MINING_SETTINGS": "Paramètres de Minage Avancés",
     "HARDWARE_SETTINGS": "Paramètres Matériel",
     "STRATUM_URL": "URL Stratum",
     "STRATUM_HOST": "Hôte Stratum",
@@ -649,5 +652,24 @@
     "COINBASE_VERIFY_FORCE_TOOLTIP": "Déconnecte et bloque le pool si la vérification échoue.",
     "COINBASE_VERIFY_DISABLED": "Désactivé",
     "COINBASE_RECONNECT_HINT": "La sauvegarde déconnectera brièvement du pool et le reconnectera pour appliquer les nouveaux paramètres."
+  },
+  "PROFILES": {
+    "TITLE": "Profil",
+    "NONE": "Aucun profil",
+    "ACTIVE": "actif",
+    "APPLY": "Appliquer",
+    "ADD_HINT": "Enregistrer les valeurs saisies ci-dessous comme nouveau profil (sans les appliquer)",
+    "DELETE": "Supprimer le profil",
+    "NAME": "Nom du profil",
+    "CANCEL": "Annuler",
+    "SAVE": "Enregistrer",
+    "SAVED": "Profil enregistré",
+    "DELETED": "Profil supprimé",
+    "SAVE_FAILED": "Échec de l'enregistrement des profils",
+    "APPLIED": "Profil \"{{name}}\" appliqué",
+    "APPLY_FAILED": "Échec de l'application du profil",
+    "INVALID": "Certaines valeurs sont invalides, le profil n'a pas été enregistré",
+    "UNAPPLIED": "Pas encore appliqué : Enregistrer ou Appliquer envoie ces valeurs au mineur",
+    "HELP": "Un profil contient la fréquence, la tension du cœur et les paramètres des ventilateurs (pas les pools). \"+\" enregistre les valeurs saisies ci-dessous comme nouveau profil sans les appliquer. Appliquer un profil ne nécessite pas de redémarrage. Exemple : plus rapide en cas de surplus solaire ou plus silencieux la nuit. Domotique (sans OTP) : POST /api/v2/profiles/apply {\"id\": n}"
   }
 }

@@ -21,7 +21,8 @@
     "ERROR": "Fejl",
     "SUCCESS": "Succes",
     "JUST_NOW": "Lige nu",
-    "SHUTDOWN": "Mineren er blevet lukket ned."
+    "SHUTDOWN": "Mineren er blevet lukket ned.",
+    "INFO": "Information"
   },
   "NAVIGATION": {
     "HOME": "Hjem",
@@ -152,6 +153,8 @@
     "POOL_SETTINGS": "Poolindstillinger",
     "WIFI_SETTINGS": "WiFi-indstillinger",
     "MINING_SETTINGS": "Miningindstillinger",
+    "ASIC_SETTINGS": "ASIC-indstillinger",
+    "ADVANCED_MINING_SETTINGS": "Avancerede miningindstillinger",
     "HARDWARE_SETTINGS": "Hardwareindstillinger",
     "STRATUM_URL": "Stratum-URL",
     "STRATUM_HOST": "Stratum-host",
@@ -204,6 +207,8 @@
     "GBT_PASSWORD": "RPC-login",
     "SV2_AUTHORITY_PUBKEY": "Offentlig SV2 Authority-nøgle",
     "SV2_AUTHORITY_PUBKEY_HINT": "Valgfri Base58-kodet nøgle til verifikation af servercertifikatet.",
+    "SV2_REQUIRE_AUTH": "Kræv godkendelse",
+    "SV2_REQUIRE_AUTH_HINT": "Opret kun forbindelse, hvis servercertifikatet er verificeret med den offentlige Authority-nøgle ovenfor. Hvis dette er aktiveret uden en angivet nøgle, opretter mineren ikke forbindelse.",
     "SV2_CHANNEL_TYPE": "SV2-kanaltype",
     "SV2_CHANNEL_EXTENDED": "Udvidet kanal",
     "SV2_CHANNEL_STANDARD": "Standardkanal (eksperimentel)",
@@ -647,5 +652,24 @@
     "COINBASE_MAX_FEE": "Maks. poolgebyr",
     "COINBASE_MAX_FEE_HINT": "Verifikationen mislykkes, hvis poolens andel af coinbase-belønningen overstiger denne procentsats (f.eks. 3 for ckpools gebyr på 3 %).",
     "COINBASE_RECONNECT_HINT": "Når du gemmer, afbrydes forbindelsen til poolen kortvarigt og genoprettes for at anvende de nye indstillinger."
+  },
+  "PROFILES": {
+    "TITLE": "Profil",
+    "NONE": "Ingen profiler",
+    "ACTIVE": "aktiv",
+    "APPLY": "Anvend",
+    "ADD_HINT": "Gem værdierne nedenfor som en ny profil (uden at anvende dem)",
+    "DELETE": "Slet profil",
+    "NAME": "Profilnavn",
+    "CANCEL": "Annuller",
+    "SAVE": "Gem",
+    "SAVED": "Profilen er gemt",
+    "DELETED": "Profilen er slettet",
+    "SAVE_FAILED": "Kunne ikke gemme profilerne",
+    "APPLIED": "Profilen \"{{name}}\" er anvendt",
+    "APPLY_FAILED": "Kunne ikke anvende profilen",
+    "INVALID": "Nogle værdier er ugyldige, profilen blev ikke gemt",
+    "UNAPPLIED": "Endnu ikke anvendt: Gem eller Anvend overfører disse værdier til mineren",
+    "HELP": "En profil gemmer frekvens, kernespænding og ventilatorindstillingerne (ikke poolene). \"+\" gemmer værdierne nedenfor som en ny profil uden at anvende dem. En profil kan anvendes uden genstart. Eksempel: hurtigere ved overskud af solstrøm eller mere støjsvagt om natten. Hjemmeautomatisering (uden OTP): POST /api/v2/profiles/apply {\"id\": n}"
   }
 }

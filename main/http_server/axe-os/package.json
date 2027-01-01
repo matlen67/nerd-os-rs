@@ -8,6 +8,7 @@
     "build": "ng build --configuration=production && gzipper compress --verbose --gzip --gzip-level 9 ./dist/axe-os && node only-gzip.js",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "i18n:check": "node i18n-check.js",
     "bundle-report": "ng build --configuration=production --stats-json && webpack-bundle-analyzer dist/axe-os/stats.json"
   },
   "private": true,

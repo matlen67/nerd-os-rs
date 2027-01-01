@@ -40,6 +40,16 @@ and a comparison with the C firmware (the init log, `/api/system/info`):
 - **The router's NTP server** (#169): with the checkbox on and a router
   that announces no NTP server, the miner uses the public pool; and a DHCP
   renewal that changes the server while running.
+- **SV2 on an SRI 0.10 pool** (#235): the device names go out as printable
+  ASCII (`NerdOCTAXE-Gamma`, `NerdHaxe-Gamma`). Needs a NerdOCTAXE-γ or
+  NerdHaxe-γ on a pool that runs sv2-apps v0.10 or newer: the
+  SetupConnection is accepted and the miner gets jobs.
+
+## Display
+
+- **The LAN and CAN icons of the Q1373 theme**: only the Wi-Fi icon was
+  seen on the device. Needs a Q1373 with a LAN cable, and one as a CAN
+  node: the icon next to the IP address on the mining screen.
 
 ## Power and hardware faults
 
@@ -60,7 +70,9 @@ and a comparison with the C firmware (the init log, `/api/system/info`):
 
 - **A real mainnet block.** Solo mining (GBT) took the same path with a
   maximally full block on regtest, and mainnet checked its blocks through
-  the proposal proxy (all valid), but no real block has been found yet.
+  the proposal proxy (all valid), and the developer option `gbtBlockCheck`
+  has the node check the block of each template, but no real block has
+  been found yet.
 - The mempool.space link of the found block banner, checked in a browser.
 - Solo mining on testnet4.
 
